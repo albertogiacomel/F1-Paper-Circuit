@@ -105,7 +105,7 @@ export default function App() {
            <div className={`w-full h-2/3 rounded-t-2xl p-4 flex flex-col shadow-2xl border-t-2 ${isDarkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'}`}>
               <div className="flex justify-between items-center mb-4">
                   <h3 className={`font-bold uppercase ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{t.race_telemetry}</h3>
-                  <button onClick={() => setIsLogsOpenMobile(false)} className="p-2 bg-slate-200 dark:bg-slate-700 rounded-full"><X size={20}/></button>
+                  <button onClick={() => setIsLogsOpenMobile(false)} aria-label={t.close} className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center bg-slate-200 dark:bg-slate-700 rounded-full"><X size={20} aria-hidden="true"/></button>
               </div>
               <div className="flex-1 overflow-y-auto">
                  <GameLogs logs={logs} language={language} isDarkMode={isDarkMode} />
@@ -129,16 +129,16 @@ export default function App() {
               )}
             </div>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex flex-wrap items-center justify-end gap-1">
              {gameMode && (
-                 <button onClick={() => setIsLogsOpenMobile(true)} className={`lg:hidden p-2 rounded-lg transition-colors ${isDarkMode ? 'bg-slate-700 text-blue-400' : 'bg-blue-50 text-blue-600'}`}>
-                    <Activity size={18} />
+                 <button onClick={() => setIsLogsOpenMobile(true)} aria-label={language === 'it' ? 'Apri la telemetria di gara' : 'Open race telemetry'} className={`lg:hidden p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg transition-colors ${isDarkMode ? 'bg-slate-700 text-blue-400' : 'bg-blue-50 text-blue-600'}`}>
+                    <Activity size={18} aria-hidden="true" />
                  </button>
              )}
-            <button onClick={() => setIsHelpOpen(true)} className={`p-2 rounded-lg transition-colors ${isDarkMode ? 'hover:bg-slate-700 text-blue-400' : 'hover:bg-blue-50 text-blue-600'}`}><HelpCircle size={18} className="lg:w-6 lg:h-6" /></button>
+            <button onClick={() => setIsHelpOpen(true)} aria-label={language === 'it' ? 'Apri il regolamento' : 'Open the race rules'} className={`p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg transition-colors ${isDarkMode ? 'hover:bg-slate-700 text-blue-400' : 'hover:bg-blue-50 text-blue-600'}`}><HelpCircle size={18} className="lg:w-6 lg:h-6" aria-hidden="true" /></button>
             <GameKitControls gameId="f1-paper-circuit" />
-            <button onClick={() => setIsSettingsOpen(true)} className={`p-2 rounded-lg transition-colors ${isDarkMode ? 'hover:bg-slate-700 text-slate-300' : 'hover:bg-slate-100 text-slate-600'}`}><Settings size={18} className="lg:w-5 lg:h-5" /><span className="text-xs">{language === 'it' ? 'Gara' : 'Race'}</span></button>
-            {gameMode && <button onClick={() => resetGame()} className={`flex items-center gap-2 p-2 lg:px-4 lg:py-2 font-bold rounded-lg transition-colors ml-1 ${isDarkMode ? 'bg-slate-700 hover:bg-slate-600 text-slate-200' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}`}><RotateCcw size={18} /><span className="hidden lg:inline text-sm">{t.reset}</span></button>}
+            <button onClick={() => setIsSettingsOpen(true)} className={`p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg transition-colors ${isDarkMode ? 'hover:bg-slate-700 text-slate-300' : 'hover:bg-slate-100 text-slate-600'}`}><Settings size={18} className="lg:w-5 lg:h-5" aria-hidden="true" /><span className="text-xs">{language === 'it' ? 'Gara' : 'Race'}</span></button>
+            {gameMode && <button onClick={() => resetGame()} aria-label={t.reset} className={`flex items-center justify-center gap-2 p-2 min-h-[44px] min-w-[44px] lg:px-4 lg:py-2 font-bold rounded-lg transition-colors ml-1 ${isDarkMode ? 'bg-slate-700 hover:bg-slate-600 text-slate-200' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}`}><RotateCcw size={18} aria-hidden="true" /><span className="hidden lg:inline text-sm">{t.reset}</span></button>}
           </div>
         </div>
       </header>
