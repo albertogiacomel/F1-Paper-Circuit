@@ -23,10 +23,18 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
   const [isEditing, setIsEditing] = useState(false);
   const [tempName, setTempName] = useState(player.name);
   const inputRef = useRef<HTMLInputElement>(null);
+  const editButtonRef = useRef<HTMLButtonElement>(null);
+  const wasEditingRef = useRef(false);
 
   useEffect(() => {
-    if (isEditing && inputRef.current) {
-      inputRef.current.focus();
+    if (isEditing) {
+      wasEditingRef.current = true;
+      if (inputRef.current) {
+        inputRef.current.focus();
+      }
+    } else if (wasEditingRef.current) {
+      wasEditingRef.current = false;
+      editButtonRef.current?.focus();
     }
   }, [isEditing]);
 
@@ -36,21 +44,34 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
     setIsEditing(true);
   };
 
+  const handleCancel = () => {
+    setTempName(player.name);
+    setIsEditing(false);
+  };
+
   const handleSave = () => {
     if (tempName.trim()) onNameChange(tempName.trim());
     else setTempName(player.name);
     setIsEditing(false);
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') handleSave();
-    if (e.key === 'Escape') { setTempName(player.name); setIsEditing(false); }
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleSave();
+    }
   };
 
-  const editButtonLabel = language === 'it' ? `Modifica ${player.name}` : `Edit ${player.name}`;
-  const nameInputLabel = language === 'it' ? `Nome ${player.name}` : `${player.name} name`;
-  const saveButtonLabel = language === 'it' ? `Salva nome ${player.name}` : `Save ${player.name} name`;
-  const liveryGroupLabel = language === 'it' ? 'Seleziona scuderia' : 'Select team livery';
+  const handleEditContainerKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      handleCancel();
+    }
+  };
+
+  const editButtonLabel = `${t.edit_player}: ${player.name}`;
+  const nameInputLabel = `${t.player_name_label}: ${player.name}`;
+  const saveButtonLabel = `${t.save_player}: ${player.name}`;
 
   return (
     <div className={`
@@ -68,24 +89,28 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
 
       <div className={`h-1.5 lg:h-3 w-full transition-colors duration-300 ${player.color}`} />
       
-      <div className="p-2 lg:p-4 flex flex-col gap-1.5 lg:gap-3">
+      <div
+        className="p-2 lg:p-4 flex flex-col gap-1.5 lg:gap-3"
+        onKeyDown={isEditing ? handleEditContainerKeyDown : undefined}
+      >
         <div className="flex justify-between items-center gap-1.5">
           <div className="flex-1 min-w-0">
-             <div className="flex items-center gap-1.5">
-                {!isEditing && (
-                  player.isAi
-                    ? <Bot size={14} aria-hidden="true" className="text-red-500 shrink-0 lg:w-5 lg:h-5" />
-                    : <User size={14} aria-hidden="true" className={`shrink-0 lg:w-5 lg:h-5 ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`} />
-                )}
-                
-                {isEditing ? (
+             <div className="flex items-center gap-1.5 min-w-0">
+                {player.isAi ? (
+                  <>
+                    <Bot size={14} aria-hidden="true" className="text-red-500 shrink-0 lg:w-5 lg:h-5" />
+                    <span className={`font-bold text-sm lg:text-lg truncate max-w-[80px] lg:max-w-none ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
+                      {player.name}
+                    </span>
+                  </>
+                ) : isEditing ? (
                   <div className="flex items-center gap-1.5 lg:gap-2 flex-1 min-w-0">
                     <InlineTextField
                       ref={inputRef}
                       ariaLabel={nameInputLabel}
                       value={tempName}
                       onChange={(e) => setTempName(e.target.value)}
-                      onKeyDown={handleKeyDown}
+                      onKeyDown={handleInputKeyDown}
                       isDarkMode={isDarkMode}
                       maxLength={12}
                     />
@@ -97,21 +122,17 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
                       <Check size={16} aria-hidden="true" />
                     </IconButton>
                   </div>
-                ) : player.isAi ? (
-                  <div
-                    className={`font-bold text-sm lg:text-lg flex items-center gap-1 lg:gap-2 truncate ${isDarkMode ? 'text-white' : 'text-slate-900'}`}
-                  >
-                    <span className="truncate max-w-[80px] lg:max-w-none">{player.name}</span>
-                  </div>
                 ) : (
                   <button
+                    ref={editButtonRef}
                     type="button"
                     aria-label={editButtonLabel}
                     onClick={handleStartEditing}
-                    className={`a11y-target a11y-focus-ring min-h-[28px] px-1 -mx-1 rounded-md font-bold text-sm lg:text-lg flex items-center gap-1 lg:gap-2 group cursor-pointer truncate text-left ${isDarkMode ? 'text-white' : 'text-slate-900'}`}
+                    className={`a11y-target a11y-focus-ring min-h-[28px] inline-flex items-center gap-1 lg:gap-1.5 -ml-1 px-1 py-0.5 rounded-md font-bold text-sm lg:text-lg group cursor-pointer max-w-full truncate text-left transition-colors ${isDarkMode ? 'text-white hover:bg-slate-700/60' : 'text-slate-900 hover:bg-slate-100'}`}
                   >
+                    <User size={14} className={`lg:w-5 lg:h-5 shrink-0 ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`} aria-hidden="true" />
                     <span className="truncate max-w-[80px] lg:max-w-none">{player.name}</span>
-                    <Edit2 size={12} aria-hidden="true" className="opacity-60 group-hover:opacity-100 transition-opacity shrink-0 hidden lg:block" />
+                    <Edit2 size={12} className={`shrink-0 lg:w-3.5 lg:h-3.5 opacity-60 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity hidden lg:block ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`} aria-hidden="true" />
                   </button>
                 )}
              </div>
@@ -132,7 +153,7 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
         {isEditing && (
           <div
             role="radiogroup"
-            aria-label={liveryGroupLabel}
+            aria-label={t.select_team_color}
             className={`rounded-lg border p-1.5 max-h-36 lg:max-h-44 overflow-y-auto ${
               isDarkMode ? 'bg-slate-900/70 border-slate-700' : 'bg-slate-50 border-slate-200'
             }`}
@@ -152,7 +173,7 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
                   `}
                 >
                   <div className="w-7 h-3.5 shrink-0">
-                    <F1CarIcon color={c.hex} borderColor={c.borderHex} className="w-full h-full" />
+                    <F1CarIcon color={c.hex} borderColor={c.borderHex} className="w-full h-full" aria-hidden="true" />
                   </div>
                   <span className={`text-xs font-bold truncate ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{c.teamName}</span>
                 </button>
