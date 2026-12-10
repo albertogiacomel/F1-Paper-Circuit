@@ -8,6 +8,7 @@ export type LogType = 'info' | 'success' | 'danger' | 'warning';
 export type TranslationKey = 
   | 'title' | 'start_pvp' | 'start_pvp_desc' | 'start_ai' | 'start_ai_desc' | 'reset' | 'play_again' | 'next_race' | 'winner' | 'wins' | 'race_finished' | 'rolling' | 'ai_thinking' | 'roll_dice' | 'enter_dice' | 'race_telemetry' | 'waiting_start' | 'pos' | 'laps' | 'last_roll' | 'your_turn' | 'settings' | 'language' | 'close' | 'start_finish_label' | 'settings_title' | 'total_laps' | 'version' | 'help_title' | 'rule_movement_title' | 'rule_movement_desc' | 'rule_six_title' | 'rule_six_desc' | 'rule_pit_title' | 'rule_pit_desc' | 'rule_danger_title' | 'rule_danger_desc' | 'rule_drs_title' | 'rule_drs_desc' | 'rule_win_title' | 'rule_win_desc' | 'rule_engine_title' | 'rule_engine_desc' | 'manual_dice_label' | 'manual_dice_desc' | 'auto_close_modals_label' | 'auto_close_modals_desc' | 'game_mode_label' | 'select_value'
   | 'modal_continue' | 'modal_pause' | 'modal_resume' | 'modal_closing_in' | 'modal_timer_paused' | 'modal_keyboard_hint' | 'modal_enter_dice_title' | 'modal_you_rolled'
+  | 'edit_player' | 'player_name_label' | 'save_player' | 'select_team_color'
   | 'log_start' | 'log_roll' | 'log_roll_6' | 'log_lap_complete' | 'log_finish' | 'log_pitstop' | 'log_danger' | 'log_move_back' | 'log_drs' | 'log_skip_turn' | 'log_engine_failure';
 
 export interface GameLog {

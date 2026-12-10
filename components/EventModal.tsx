@@ -218,7 +218,7 @@ export function EventModal({
           tabIndex={-1}
           onClick={(e) => e.stopPropagation()}
           data-purpose="manual-input-modal-card"
-          className="bg-white dark:bg-slate-800 p-8 rounded-3xl shadow-2xl border-4 border-slate-900 dark:border-slate-500 max-w-sm w-full"
+          className="bg-white dark:bg-slate-800 p-6 sm:p-8 rounded-3xl shadow-2xl border-4 border-slate-900 dark:border-slate-500 max-w-sm w-full max-h-[90dvh] overflow-y-auto"
         >
           <h2 id={titleId} className="text-2xl font-display uppercase mb-6 text-slate-900 dark:text-white text-center">
             {t.modal_enter_dice_title}
@@ -260,7 +260,7 @@ export function EventModal({
           tabIndex={-1}
           onClick={(e) => e.stopPropagation()}
           data-purpose="dice-modal-card"
-          className="bg-white dark:bg-slate-800 p-8 rounded-[20px] shadow-2xl border-[3px] border-slate-900 dark:border-slate-400 max-w-[380px] w-full transform scale-100 animate-in zoom-in-95 duration-300 flex flex-col items-center text-center"
+          className="bg-white dark:bg-slate-800 p-6 sm:p-8 rounded-[20px] shadow-2xl border-[3px] border-slate-900 dark:border-slate-400 max-w-[380px] w-full max-h-[90dvh] overflow-y-auto transform scale-100 animate-in zoom-in-95 duration-300 flex flex-col items-center text-center"
         >
           <h2 id={titleId} className="text-2xl font-display uppercase mb-4 text-slate-900 dark:text-white">
             {t.modal_you_rolled}
@@ -309,7 +309,7 @@ export function EventModal({
           tabIndex={-1}
           onClick={(e) => e.stopPropagation()}
           data-purpose="event-modal-card"
-          className={`relative w-full max-w-[420px] rounded-[20px] border-[3px] ${borderColorClass} bg-white dark:bg-slate-800 px-8 py-9 shadow-2xl transform transition-all scale-100 flex flex-col items-center text-center`}
+          className={`relative w-full max-w-[420px] max-h-[90dvh] overflow-y-auto rounded-[20px] border-[3px] ${borderColorClass} bg-white dark:bg-slate-800 px-6 sm:px-8 py-7 sm:py-9 shadow-2xl transform transition-all scale-100 flex flex-col items-center text-center`}
         >
           <div className="mx-auto flex items-center justify-center transform hover:scale-105 transition-transform duration-300">
             <Illustration />

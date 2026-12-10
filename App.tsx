@@ -73,7 +73,7 @@ export default function App() {
   } : {};
 
   return (
-    <div className={`w-full transition-colors duration-300 bg-graph-paper flex flex-col h-[100dvh] overflow-hidden font-sans`}>
+    <div className={`w-full transition-colors duration-300 bg-graph-paper flex flex-col min-h-[100dvh] font-sans`}>
       <SettingsModal 
         isOpen={isSettingsOpen} 
         onClose={() => setIsSettingsOpen(false)}
@@ -106,7 +106,7 @@ export default function App() {
 
       {/* MOBILE LOGS OVERLAY */}
       {isLogsOpenMobile && (
-        <div className="lg:hidden absolute inset-0 z-40 bg-black/50 backdrop-blur-sm flex flex-col justify-end">
+        <div className="lg:hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-sm flex flex-col justify-end">
            <div className={`w-full h-2/3 rounded-t-2xl p-4 flex flex-col shadow-2xl border-t-2 ${isDarkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'}`}>
               <div className="flex justify-between items-center mb-4">
                   <h3 className={`font-bold uppercase ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{t.race_telemetry}</h3>
@@ -149,16 +149,16 @@ export default function App() {
       </header>
 
       {/* MAIN CONTENT */}
-      <main className="flex-1 flex flex-col lg:overflow-hidden p-2 pt-0 h-full min-h-0">
-        <div className="w-full max-w-[1920px] mx-auto h-full flex flex-col lg:flex-row gap-2 lg:gap-6 min-h-0">
+      <main className="flex-1 flex flex-col p-2 pt-0 min-h-0">
+        <div className="w-full max-w-[1920px] mx-auto flex-1 flex flex-col lg:flex-row gap-2 lg:gap-6 min-h-0">
           
           {!gameMode ? (
-            <div className="flex-1 flex items-center justify-center overflow-y-auto"><MainMenu onStart={startGame} language={language} isDarkMode={isDarkMode} /></div>
+            <div className="flex-1 flex flex-col"><MainMenu onStart={startGame} language={language} isDarkMode={isDarkMode} /></div>
           ) : (
             <>
               {/* MAP AREA (Flex Grow) */}
-              <div className={`flex-1 relative flex flex-col border-2 rounded-xl shadow-[2px_2px_0px_0px_rgba(30,41,59,1)] lg:shadow-[4px_4px_0px_0px_rgba(30,41,59,1)] overflow-hidden transition-colors duration-300 min-h-0 ${isDarkMode ? 'border-slate-600 shadow-black' : 'border-slate-800'}`}>
-                <div className="flex-1 w-full h-full p-2 lg:p-6 relative">
+              <div className={`flex-1 relative flex flex-col border-2 rounded-xl shadow-[2px_2px_0px_0px_rgba(30,41,59,1)] lg:shadow-[4px_4px_0px_0px_rgba(30,41,59,1)] overflow-hidden transition-colors duration-300 min-h-[244px] aspect-[4/3] lg:aspect-auto lg:min-h-[480px] ${isDarkMode ? 'border-slate-600 shadow-black' : 'border-slate-800'}`}>
+                <div className="flex-1 w-full h-full p-2 lg:p-6 relative min-h-0">
                     <TrackMap p1={p1} p2={p2} winner={winner} isDarkMode={isDarkMode} language={language} map={activeMap} />
                 </div>
                 
@@ -179,10 +179,10 @@ export default function App() {
               </div>
 
               {/* RIGHT SIDEBAR (Desktop) / BOTTOM BAR (Mobile) */}
-              <div className="flex-none lg:w-[380px] xl:w-[420px] flex flex-col gap-2 lg:gap-4 lg:h-full lg:overflow-y-auto pb-safe">
+              <div className="flex-none lg:w-[380px] xl:w-[420px] flex flex-col gap-2 lg:gap-4 pb-safe">
                 
                 {/* Players & Dice Section */}
-                <div className="ag-equal-items grid grid-cols-2 lg:grid-cols-1 gap-2 lg:gap-4">
+                <div className="ag-equal-items grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 lg:gap-4">
                   <PlayerCard player={p1} isActive={turn === 1} isWinner={winner === 1} language={language} isDarkMode={isDarkMode} onNameChange={(name) => updatePlayerName(1, name)} onColorChange={(idx) => updatePlayerColor(1, idx)} totalLaps={totalLaps} />
                   <PlayerCard player={p2} isActive={turn === 2} isWinner={winner === 2} language={language} isDarkMode={isDarkMode} onNameChange={(name) => updatePlayerName(2, name)} onColorChange={(idx) => updatePlayerColor(2, idx)} totalLaps={totalLaps} />
                 </div>
@@ -204,7 +204,7 @@ export default function App() {
                 </div>
 
                 {/* LOGS (Desktop Only - Mobile uses Overlay) */}
-                <div className="hidden lg:flex flex-1 min-h-[200px] flex-col">
+                <div className="hidden lg:flex flex-1 min-h-[200px] lg:max-h-[420px] flex-col">
                     <GameLogs logs={logs} language={language} isDarkMode={isDarkMode} />
                 </div>
               </div>

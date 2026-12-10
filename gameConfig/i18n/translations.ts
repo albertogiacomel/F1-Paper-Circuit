@@ -60,6 +60,10 @@ export const TRANSLATIONS: Record<Language, Record<TranslationKey, string>> = {
     modal_keyboard_hint: 'Premi Esc o Invio per chiudere',
     modal_enter_dice_title: 'Inserisci il Dado',
     modal_you_rolled: 'Hai tirato...',
+    edit_player: 'Modifica giocatore',
+    player_name_label: 'Nome giocatore',
+    save_player: 'Salva giocatore',
+    select_team_color: 'Seleziona livrea scuderia',
 
     // Game Logs
     log_start: 'Gara Iniziata! Buona fortuna!',
@@ -132,6 +136,10 @@ export const TRANSLATIONS: Record<Language, Record<TranslationKey, string>> = {
     modal_keyboard_hint: 'Press Esc or Enter to close',
     modal_enter_dice_title: 'Enter Dice Value',
     modal_you_rolled: 'You rolled...',
+    edit_player: 'Edit player',
+    player_name_label: 'Player name',
+    save_player: 'Save player',
+    select_team_color: 'Select team livery',
 
     // Game Logs
     log_start: 'Race Started! Good luck!',
