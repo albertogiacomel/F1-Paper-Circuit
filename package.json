@@ -11,7 +11,8 @@
     "check:kit": "node scripts/game-kit-check.js",
     "test:kit": "node --test scripts/game-kit-test.js",
     "test:kit:browser": "node scripts/game-kit-browser-test.js",
-    "check:privacy": "node scripts/site-privacy-check.js"
+    "check:privacy": "node scripts/site-privacy-check.js",
+    "check:workflows": "node scripts/ci-workflow-check.js"
   },
   "dependencies": {
     "lucide-react": "^0.344.0",
