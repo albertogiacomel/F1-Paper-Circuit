@@ -27,8 +27,8 @@ export function HelpModal({ isOpen, onClose, language, isDarkMode }: HelpModalPr
   ];
 
   return (
-    <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 backdrop-blur-md animate-in fade-in duration-200">
-      <div className={`w-full max-w-lg p-6 rounded-3xl shadow-2xl transform transition-all scale-100 max-h-[85vh] overflow-hidden flex flex-col
+    <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-in fade-in duration-200">
+      <div className={`w-full max-w-lg p-6 rounded-3xl shadow-2xl transform transition-all scale-100 max-h-[85dvh] overflow-hidden flex flex-col
         ${isDarkMode ? 'bg-slate-800 border-2 border-slate-700 text-white' : 'bg-white border-2 border-slate-800 text-slate-900'}`}>
         
         <div className="flex justify-between items-center mb-6 shrink-0">
