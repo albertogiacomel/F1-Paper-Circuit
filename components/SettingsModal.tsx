@@ -94,8 +94,8 @@ export function SettingsModal({
   const sortedMaps = MAP_ORDER.map(id => (MAPS as any)[id] || null).filter(m => m !== null);
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className={`w-full max-w-md p-6 rounded-2xl shadow-2xl transform transition-all scale-100 max-h-[90vh] overflow-y-auto
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className={`w-full max-w-md p-6 rounded-2xl shadow-2xl transform transition-all scale-100 max-h-[90dvh] overflow-y-auto
         ${isDarkMode ? 'bg-slate-800 border-2 border-slate-700 text-white' : 'bg-white border-2 border-slate-800 text-slate-900'}`}>
         
         <div className="flex justify-between items-center mb-6">
