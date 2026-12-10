@@ -50,6 +50,10 @@ export const TRANSLATIONS: Record<Language, Record<TranslationKey, string>> = {
     manual_dice_desc: 'Inserisci manualmente il valore del dado reale.',
     game_mode_label: 'MODALITÀ GARA',
     select_value: 'Seleziona valore uscito',
+    edit_player: 'Modifica giocatore',
+    player_name_label: 'Nome giocatore',
+    save_player: 'Salva giocatore',
+    select_team_color: 'Seleziona livrea scuderia',
 
     // Game Logs
     log_start: 'Gara Iniziata! Buona fortuna!',
@@ -117,6 +121,10 @@ export const TRANSLATIONS: Record<Language, Record<TranslationKey, string>> = {
     manual_dice_desc: 'Manually input the value from your real dice.',
     game_mode_label: 'RACE MODE',
     select_value: 'Select the rolled value',
+    edit_player: 'Edit player',
+    player_name_label: 'Player name',
+    save_player: 'Save player',
+    select_team_color: 'Select team livery',
 
     // Game Logs
     log_start: 'Race Started! Good luck!',
