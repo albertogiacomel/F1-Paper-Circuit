@@ -18,6 +18,7 @@
       :root {
         --graph-bg: #ffffff;
         --graph-lines: #e5e7eb;
+        --site-header-height: 73px;
       }
       .dark {
         --graph-bg: #15151e; /* Darker F1 style background */
@@ -33,29 +34,9 @@
         transition: background-color 0.3s ease;
       }
 
-      /* GLOBAL SCROLLBAR HIDING */
-      ::-webkit-scrollbar {
-        display: none;
-        width: 0px;
-        background: transparent;
-      }
-      
       html, body {
-        scrollbar-width: none;
-        -ms-overflow-style: none;
-        overflow: hidden;
-        height: 100%;
+        min-height: 100%;
         width: 100%;
-        position: fixed; /* Prevent scrolling of body */
-      }
-      
-      .overflow-y-auto {
-        scrollbar-width: none;
-        -ms-overflow-style: none;
-        -webkit-overflow-scrolling: touch;
-      }
-      .overflow-y-auto::-webkit-scrollbar {
-        display: none;
       }
     </style>
 <script type="importmap">

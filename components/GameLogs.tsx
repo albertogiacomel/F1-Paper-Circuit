@@ -10,12 +10,15 @@ interface GameLogsProps {
 }
 
 export function GameLogs({ logs, language, isDarkMode }: GameLogsProps) {
-  const logsEndRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
   const t = TRANSLATIONS[language];
 
-  // Auto-scroll to bottom when logs change
+  // Auto-scroll only the log container when logs change (avoid scrolling outer sidebar/window)
   useEffect(() => {
-    logsEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const container = scrollContainerRef.current;
+    if (container) {
+      container.scrollTop = container.scrollHeight;
+    }
   }, [logs]);
 
   // Helper function to translate log with args
@@ -42,7 +45,7 @@ export function GameLogs({ logs, language, isDarkMode }: GameLogsProps) {
         {t.race_telemetry}
       </h3>
       
-      <div className={`flex-1 overflow-y-auto space-y-2 pr-1 font-mono text-xs lg:text-sm scrollbar-thin scrollbar-track-transparent
+      <div ref={scrollContainerRef} className={`flex-1 overflow-y-auto space-y-2 pr-1 font-mono text-xs lg:text-sm scrollbar-thin scrollbar-track-transparent
          ${isDarkMode ? 'scrollbar-thumb-slate-700' : 'scrollbar-thumb-slate-300'}
       `}>
         {logs.length === 0 && (
@@ -74,7 +77,6 @@ export function GameLogs({ logs, language, isDarkMode }: GameLogsProps) {
             </div>
           );
         })}
-        <div ref={logsEndRef} />
       </div>
     </div>
   );

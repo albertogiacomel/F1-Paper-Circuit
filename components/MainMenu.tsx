@@ -14,8 +14,8 @@ export function MainMenu({ onStart, language, isDarkMode }: MainMenuProps) {
   const t = TRANSLATIONS[language];
 
   return (
-    <div className="flex-1 flex items-center justify-center p-4 w-full">
-      <div className={`max-w-md w-full p-8 rounded-2xl shadow-[8px_8px_0px_0px_rgba(30,41,59,1)] text-center border-2
+    <div className="flex-1 flex flex-col p-3 sm:p-4 w-full">
+      <div className={`max-w-md w-full mx-auto my-auto p-5 sm:p-8 rounded-2xl shadow-[8px_8px_0px_0px_rgba(30,41,59,1)] text-center border-2
         ${isDarkMode ? 'bg-slate-800 border-slate-600 shadow-black' : 'bg-white border-slate-800'}
       `}>
         <div className="flex justify-center mb-6">
