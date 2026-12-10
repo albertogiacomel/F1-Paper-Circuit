@@ -8,7 +8,7 @@ interface F1CarIconProps extends React.SVGProps<SVGSVGElement> {
   height?: number | string;
 }
 
-export const F1CarIcon = ({ color, borderColor, className = "", ...props }: F1CarIconProps) => (
+export const F1CarIcon = React.memo(({ color, borderColor, className = "", ...props }: F1CarIconProps) => (
   <svg viewBox="0 0 50 30" className={className} style={{ filter: 'drop-shadow(0px 2px 4px rgba(0,0,0,0.5))' }} {...props}>
     <g transform="translate(0, 0)">
         <rect x="0" y="5" width="8" height="20" rx="2" fill={borderColor} />
@@ -21,4 +21,6 @@ export const F1CarIcon = ({ color, borderColor, className = "", ...props }: F1Ca
         <rect x="35" y="22" width="10" height="6" rx="2" fill="#1e293b" />
     </g>
   </svg>
-);
+));
+
+F1CarIcon.displayName = 'F1CarIcon';
