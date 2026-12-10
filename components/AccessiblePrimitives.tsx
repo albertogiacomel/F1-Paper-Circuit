@@ -84,6 +84,7 @@ export function StatusBadge({
 interface AccessibleHintTextProps {
   children: React.ReactNode;
   as?: 'p' | 'span' | 'div';
+  id?: string;
   isDarkMode?: boolean;
   className?: string;
 }
@@ -96,6 +97,7 @@ interface AccessibleHintTextProps {
 export function AccessibleHintText({
   children,
   as: Component = 'p',
+  id,
   isDarkMode,
   className = '',
 }: AccessibleHintTextProps) {
@@ -106,5 +108,5 @@ export function AccessibleHintText({
         ? 'text-slate-300'
         : 'text-slate-600';
 
-  return <Component className={`${colorClass} ${className}`}>{children}</Component>;
+  return <Component id={id} className={`${colorClass} ${className}`}>{children}</Component>;
 }
