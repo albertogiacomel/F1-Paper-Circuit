@@ -24,9 +24,9 @@ export function MainMenu({ onStart, language, isDarkMode }: MainMenuProps) {
           </div>
         </div>
         <h1 className={`font-display text-4xl mb-2 font-black tracking-normal ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
-          <span className="text-red-600">F1 PAPER</span> CIRCUIT
+          <span className={isDarkMode ? 'text-red-400' : 'text-red-600'}>F1 PAPER</span> CIRCUIT
         </h1>
-        <p className={`mb-8 font-medium uppercase tracking-widest text-xs ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>Ready to race?</p>
+        <p className={`mb-8 font-medium uppercase tracking-widest text-xs ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>Ready to race?</p>
         
         <div className="space-y-4">
           <button 
@@ -42,7 +42,7 @@ export function MainMenu({ onStart, language, isDarkMode }: MainMenuProps) {
             </div>
             <div className="text-left">
               <div className="font-bold uppercase">{t.start_pvp}</div>
-              <div className={`text-xs ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>{t.start_pvp_desc}</div>
+              <div className={`text-xs ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>{t.start_pvp_desc}</div>
             </div>
           </button>
 
@@ -59,7 +59,7 @@ export function MainMenu({ onStart, language, isDarkMode }: MainMenuProps) {
             </div>
             <div className="text-left">
               <div className="font-bold uppercase">{t.start_ai}</div>
-              <div className={`text-xs ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>{t.start_ai_desc}</div>
+              <div className={`text-xs ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>{t.start_ai_desc}</div>
             </div>
           </button>
         </div>

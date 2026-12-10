@@ -12,6 +12,7 @@ jobs:
           node-version: '22'
       - run: npm ci
       - run: npm run check
+      - run: npm run test:contrast
       - run: npm run build
       - run: npm run test:kit
       - name: Verify controls and gameplay in Chrome

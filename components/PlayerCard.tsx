@@ -44,19 +44,19 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
     <div className={`
       relative overflow-hidden rounded-xl border-2 transition-all duration-300 transform
       ${isActive 
-        ? `scale-[1.02] lg:scale-105 z-10 shadow-sm lg:shadow-[8px_8px_0px_0px_rgba(0,0,0,0.3)] ring-2 lg:ring-4 ring-offset-1 lg:ring-offset-2 ${isDarkMode ? 'ring-offset-slate-900 ring-green-500 border-green-500 bg-slate-800' : 'ring-offset-white ring-green-500 border-green-600 bg-white'}` 
-        : `opacity-90 lg:opacity-70 grayscale-[0.3] scale-100 lg:scale-95 ${isDarkMode ? 'border-slate-700 bg-slate-900' : 'border-slate-200 bg-slate-50'}`}
-      ${isWinner ? 'ring-4 ring-yellow-400 border-yellow-500 opacity-100 grayscale-0 scale-105' : ''}
+        ? `scale-[1.02] lg:scale-105 z-10 shadow-sm lg:shadow-[8px_8px_0px_0px_rgba(0,0,0,0.3)] ring-2 lg:ring-4 ring-offset-1 lg:ring-offset-2 ${isDarkMode ? 'ring-offset-slate-900 ring-emerald-500 border-emerald-500 bg-slate-800' : 'ring-offset-white ring-emerald-600 border-emerald-600 bg-white'}` 
+        : `scale-100 lg:scale-95 ${isDarkMode ? 'border-slate-700 bg-slate-900' : 'border-slate-300 bg-slate-50'}`}
+      ${isWinner ? 'ring-4 ring-yellow-400 border-yellow-500 scale-105' : ''}
     `}>
       {isActive && !isWinner && (
-        <div className="absolute top-0 right-0 bg-green-500 text-white text-[8px] lg:text-[10px] font-black uppercase px-1.5 py-0.5 lg:px-2 lg:py-1 rounded-bl-lg shadow-sm animate-pulse z-20">
+        <div className="absolute top-1.5 lg:top-3 right-0 bg-emerald-700 text-white text-[8px] lg:text-[10px] font-black uppercase px-1.5 py-0.5 lg:px-2.5 lg:py-1 rounded-bl-lg shadow-sm z-20">
           {t.your_turn}
         </div>
       )}
 
       <div className={`h-1.5 lg:h-3 w-full transition-colors duration-300 ${player.color}`} />
       
-      <div className="p-2 lg:p-4 flex flex-col gap-1.5 lg:gap-3">
+      <div className={`p-2 lg:p-4 ${isActive && !isWinner ? 'pt-5 lg:pt-7' : ''} flex flex-col gap-1.5 lg:gap-3`}>
         <div className="flex justify-between items-start">
           <div className="flex-1 mr-1 min-w-0">
              <div className="flex items-center gap-1 mb-0.5 lg:mb-1">
@@ -73,7 +73,7 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
                       className={`w-full text-sm lg:text-lg font-bold bg-transparent border-b-2 outline-none min-w-[50px] ${isDarkMode ? 'text-white border-blue-500' : 'text-slate-900 border-blue-500'}`}
                       maxLength={12}
                     />
-                    <button onClick={handleSave} className="text-green-500"><Check size={14} /></button>
+                    <button onClick={handleSave} className="text-emerald-600 dark:text-emerald-400"><Check size={14} /></button>
                   </div>
                 ) : (
                   <div 
@@ -81,18 +81,18 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
                     onClick={() => !player.isAi && setIsEditing(true)}
                   >
                     <span className="truncate max-w-[80px] lg:max-w-none">{player.name}</span>
-                    {!player.isAi && <Edit2 size={12} className="opacity-0 group-hover:opacity-50 transition-opacity hidden lg:block" />}
+                    {!player.isAi && <Edit2 size={12} className="opacity-0 group-hover:opacity-100 transition-opacity hidden lg:block text-slate-600 dark:text-slate-300" />}
                   </div>
                 )}
              </div>
           </div>
 
           <div className="text-right shrink-0">
-            <div className={`text-[8px] lg:text-[10px] uppercase font-bold tracking-wider flex items-center justify-end gap-1 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+            <div className={`text-[8px] lg:text-[10px] uppercase font-bold tracking-wider flex items-center justify-end gap-1 ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
                 <Flag size={8} className="lg:w-[10px] lg:h-[10px]" /> LAPS
             </div>
             <div className={`text-sm lg:text-2xl font-display leading-none ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
-                {Math.min(player.laps, totalLaps)}<span className="text-xs lg:text-base text-slate-500">/{totalLaps}</span>
+                {Math.min(player.laps, totalLaps)}<span className={`text-xs lg:text-base ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>/{totalLaps}</span>
             </div>
           </div>
         </div>
@@ -106,8 +106,8 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
                   onClick={() => onColorChange(idx)}
                   className={`flex items-center gap-2 p-1.5 rounded border text-left
                     ${player.hexColor === c.hex 
-                      ? 'bg-blue-50 border-blue-500' 
-                      : (isDarkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-100')}
+                      ? (isDarkMode ? 'bg-blue-950 border-blue-400' : 'bg-blue-50 border-blue-600') 
+                      : (isDarkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200')}
                   `}
                 >
                   <div className="w-8 h-4 shrink-0">
@@ -121,14 +121,16 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
         )}
 
         <div className={`flex justify-between items-center rounded-lg p-1.5 lg:p-3 ${
-            isActive ? (isDarkMode ? 'bg-green-900/20 border border-green-500/30' : 'bg-green-50 border border-green-200') : (isDarkMode ? 'bg-slate-800' : 'bg-slate-100')
+            isActive
+              ? (isDarkMode ? 'bg-emerald-950 border border-emerald-700' : 'bg-emerald-50 border border-emerald-200')
+              : (isDarkMode ? 'bg-slate-800 border border-slate-700' : 'bg-white border border-slate-200')
           }`}>
            <div className="flex flex-col">
-              <span className={`text-[8px] lg:text-[10px] font-bold uppercase ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>{t.pos}</span>
+              <span className={`text-[8px] lg:text-[10px] font-bold uppercase ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>{t.pos}</span>
               <span className={`font-mono font-bold text-sm lg:text-lg ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{player.position}</span>
            </div>
            <div className="flex flex-col items-end">
-              <span className={`text-[8px] lg:text-[10px] font-bold uppercase ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>{t.last_roll}</span>
+              <span className={`text-[8px] lg:text-[10px] font-bold uppercase ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>{t.last_roll}</span>
               <span className={`font-mono font-black text-base lg:text-xl ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{player.lastRoll || '-'}</span>
            </div>
         </div>

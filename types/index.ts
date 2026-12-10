@@ -72,4 +72,6 @@ export interface TeamColor {
   border: string;
   hex: string;
   borderHex: string;
+  textLight: string;
+  textDark: string;
 }

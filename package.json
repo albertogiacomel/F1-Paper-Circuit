@@ -9,6 +9,7 @@
     "build": "node scripts/site-privacy-check.js && node scripts/game-kit-check.js && parcel build && node scripts/site-privacy-copy.js",
     "check": "tsc --noEmit",
     "check:kit": "node scripts/game-kit-check.js",
+    "test:contrast": "node --test scripts/color-contrast-test.js",
     "test:kit": "node --test scripts/game-kit-test.js",
     "test:kit:browser": "node scripts/game-kit-browser-test.js",
     "check:privacy": "node scripts/site-privacy-check.js"

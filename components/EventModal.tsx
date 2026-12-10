@@ -35,7 +35,7 @@ export function EventModal({ isOpen, type, eventKey, rollValue, onClose, onManua
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
         <div className="bg-white dark:bg-slate-800 p-8 rounded-3xl shadow-2xl border-4 border-slate-900 max-w-sm w-full">
-          <h2 className="text-2xl font-display uppercase mb-6 dark:text-white text-center">
+          <h2 className="text-2xl font-display uppercase mb-6 text-slate-900 dark:text-white text-center">
             {language === 'it' ? 'Inserisci il Dado' : 'Enter Dice Value'}
           </h2>
           <div className="grid grid-cols-3 gap-4">
@@ -43,14 +43,14 @@ export function EventModal({ isOpen, type, eventKey, rollValue, onClose, onManua
               <button
                 key={idx}
                 onClick={() => onManualSelect?.(idx + 1)}
-                className="flex flex-col items-center gap-2 p-4 rounded-xl border-2 hover:bg-blue-50 dark:hover:bg-slate-700 transition-all border-slate-200 dark:border-slate-700 hover:border-blue-500"
+                className="flex flex-col items-center gap-2 p-4 rounded-xl border-2 hover:bg-blue-50 dark:hover:bg-slate-700 transition-all border-slate-200 dark:border-slate-700 hover:border-blue-500 text-slate-900 dark:text-white"
               >
-                <Icon size={48} className="text-blue-600 dark:text-blue-400" />
+                <Icon size={48} className="text-blue-700 dark:text-blue-400" />
                 <span className="font-bold text-xl">{idx + 1}</span>
               </button>
             ))}
           </div>
-          <p className="mt-6 text-center text-xs opacity-50 uppercase font-bold tracking-widest">{language === 'it' ? 'Seleziona valore uscito' : 'Select the rolled value'}</p>
+          <p className="mt-6 text-center text-xs text-slate-600 dark:text-slate-300 uppercase font-bold tracking-widest">{language === 'it' ? 'Seleziona valore uscito' : 'Select the rolled value'}</p>
         </div>
       </div>
     );

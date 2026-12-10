@@ -2,6 +2,8 @@
 import React, { useEffect, useRef } from 'react';
 import { GameLog, Language } from '../types/index';
 import { TRANSLATIONS } from '../gameConfig/i18n/translations';
+import { AVAILABLE_COLORS } from '../gameConfig/constants';
+import { getContrastRatio } from '../gameConfig/colorTokens';
 
 interface GameLogsProps {
   logs: GameLog[];
@@ -31,13 +33,31 @@ export function GameLogs({ logs, language, isDarkMode }: GameLogsProps) {
     }, template);
   };
 
+  const surfaceHex = isDarkMode ? '#1E293B' : '#F8FAFC';
+
+  const getPlayerAccentColor = (playerColor: string) => {
+    const team = AVAILABLE_COLORS.find(
+      (c) => c.hex.toLowerCase() === playerColor.toLowerCase()
+    );
+    if (getContrastRatio(playerColor, surfaceHex) >= 1.8) {
+      return playerColor;
+    }
+    if (team) {
+      if (getContrastRatio(team.borderHex, surfaceHex) >= 1.8) {
+        return team.borderHex;
+      }
+      return isDarkMode ? team.textDark : team.textLight;
+    }
+    return isDarkMode ? '#CBD5E1' : '#475569';
+  };
+
   return (
     <div className={`w-full rounded-xl p-3 lg:p-4 border-2 shadow-none lg:shadow-[4px_4px_0px_0px_rgba(30,41,59,1)] flex flex-col overflow-hidden transition-colors
       ${isDarkMode ? 'bg-slate-900 border-slate-700 lg:shadow-black' : 'bg-white border-slate-200'}
       h-full
     `}>
       <h3 className={`hidden lg:block text-[10px] lg:text-xs font-bold uppercase mb-2 tracking-widest border-b pb-1 shrink-0
-         ${isDarkMode ? 'text-slate-400 border-slate-700' : 'text-slate-500 border-slate-200'}
+         ${isDarkMode ? 'text-slate-300 border-slate-700' : 'text-slate-700 border-slate-200'}
       `}>
         {t.race_telemetry}
       </h3>
@@ -46,31 +66,42 @@ export function GameLogs({ logs, language, isDarkMode }: GameLogsProps) {
          ${isDarkMode ? 'scrollbar-thumb-slate-700' : 'scrollbar-thumb-slate-300'}
       `}>
         {logs.length === 0 && (
-          <div className={`${isDarkMode ? 'text-slate-600' : 'text-slate-400'} italic text-center mt-4`}>
+          <div className={`${isDarkMode ? 'text-slate-300' : 'text-slate-600'} italic text-center mt-4`}>
             {t.waiting_start}
           </div>
         )}
         {logs.map((log) => {
+          const isPlayerLog = Boolean(log.playerColor);
+          const accentColor = log.playerColor ? getPlayerAccentColor(log.playerColor) : undefined;
+          const swatchBorderColor = isDarkMode ? '#CBD5E1' : '#475569';
+
           return (
             <div 
               key={log.id} 
-              className={`p-1.5 lg:p-2 rounded border-l-4 leading-tight transition-all
-                ${log.type === 'success' 
-                  ? (isDarkMode ? 'bg-green-900/10 border-green-500 text-green-200' : 'bg-green-50 border-green-500 text-green-900') :
+              className={`p-1.5 lg:p-2 rounded border-l-4 leading-tight transition-all flex items-center gap-2
+                ${isPlayerLog
+                  ? (isDarkMode ? 'bg-slate-800 text-slate-100 font-bold' : 'bg-slate-50 text-slate-900 font-bold') :
+                log.type === 'success' 
+                  ? (isDarkMode ? 'bg-slate-800 border-emerald-400 text-slate-100' : 'bg-emerald-50 border-emerald-600 text-slate-900') :
                 log.type === 'danger' 
-                  ? (isDarkMode ? 'bg-red-900/10 border-red-500 text-red-200' : 'bg-red-50 border-red-500 text-red-900') :
+                  ? (isDarkMode ? 'bg-slate-800 border-red-400 text-slate-100' : 'bg-red-50 border-red-600 text-slate-900') :
                 log.type === 'warning' 
-                  ? (isDarkMode ? 'bg-yellow-900/10 border-yellow-500 text-yellow-200' : 'bg-yellow-50 border-yellow-500 text-yellow-900') :
-                  (isDarkMode ? 'bg-blue-900/10 border-blue-500 text-blue-200' : 'bg-slate-50 border-blue-500 text-slate-700')
+                  ? (isDarkMode ? 'bg-slate-800 border-amber-400 text-slate-100' : 'bg-amber-50 border-amber-600 text-slate-900') :
+                  (isDarkMode ? 'bg-slate-800 border-blue-400 text-slate-100' : 'bg-slate-50 border-blue-600 text-slate-900')
               }`}
-              style={log.playerColor ? { 
-                color: log.playerColor, 
-                borderColor: log.playerColor,
-                textShadow: isDarkMode ? '0 0 2px rgba(0,0,0,0.5)' : 'none',
-                fontWeight: 'bold'
-              } : {}}
+              style={accentColor ? { borderLeftColor: accentColor } : undefined}
             >
-              {translateLog(log)}
+              {log.playerColor && (
+                <span
+                  aria-hidden="true"
+                  className="inline-block w-2.5 h-2.5 rounded-sm border shrink-0"
+                  style={{
+                    backgroundColor: log.playerColor,
+                    borderColor: swatchBorderColor,
+                  }}
+                />
+              )}
+              <span>{translateLog(log)}</span>
             </div>
           );
         })}

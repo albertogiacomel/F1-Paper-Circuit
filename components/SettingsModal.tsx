@@ -122,7 +122,7 @@ export function SettingsModal({
                 {gameMode === 'AI' ? <Bot size={20} className="text-purple-500" /> : <User size={20} className="text-blue-500" />}
                 <span>{gameMode === 'AI' ? t.start_ai : t.start_pvp}</span>
               </div>
-              <div className="text-xs text-blue-500 underline uppercase">Switch</div>
+              <div className={`text-xs underline uppercase ${isDarkMode ? 'text-blue-300' : 'text-blue-700'}`}>Switch</div>
             </button>
           </div>
 
@@ -134,17 +134,17 @@ export function SettingsModal({
                <Dice6 size={20} />
                {t.manual_dice_label}
              </label>
-             <p className={`text-xs mb-3 opacity-60`}>{t.manual_dice_desc}</p>
+             <p className={`text-xs mb-3 ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>{t.manual_dice_desc}</p>
              <button
                onClick={() => setManualDiceEnabled(!manualDiceEnabled)}
                className={`w-full flex items-center justify-between p-3 rounded-xl border-2 transition-all font-bold
                  ${manualDiceEnabled 
-                   ? 'bg-green-600/20 border-green-500 text-green-500' 
-                   : (isDarkMode ? 'bg-slate-700 border-slate-600 text-slate-400' : 'bg-slate-100 border-slate-300 text-slate-500')}
+                   ? (isDarkMode ? 'bg-emerald-950 border-emerald-500 text-emerald-300' : 'bg-emerald-50 border-emerald-700 text-emerald-800')
+                   : (isDarkMode ? 'bg-slate-700 border-slate-600 text-slate-200' : 'bg-slate-100 border-slate-300 text-slate-700')}
                `}
              >
                <span>{manualDiceEnabled ? 'ON' : 'OFF'}</span>
-               <div className={`w-10 h-6 rounded-full relative transition-colors ${manualDiceEnabled ? 'bg-green-500' : 'bg-slate-400'}`}>
+               <div className={`w-10 h-6 rounded-full relative transition-colors ${manualDiceEnabled ? 'bg-emerald-700' : 'bg-slate-500'}`}>
                   <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${manualDiceEnabled ? 'left-5' : 'left-1'}`} />
                </div>
              </button>
@@ -193,8 +193,8 @@ export function SettingsModal({
                         onClick={() => onLapsChange(opt)}
                         className={`flex-1 py-2 rounded-lg font-bold border-2 transition-all
                            ${totalLaps === opt
-                             ? 'bg-green-600 text-white border-green-700'
-                             : (isDarkMode ? 'bg-slate-700 border-slate-600 hover:border-green-500' : 'bg-slate-100 border-slate-300 hover:border-green-500')
+                             ? 'bg-emerald-700 text-white border-emerald-800'
+                             : (isDarkMode ? 'bg-slate-700 border-slate-600 text-white hover:border-emerald-500' : 'bg-slate-100 border-slate-300 text-slate-900 hover:border-emerald-600')
                            }
                         `}
                      >

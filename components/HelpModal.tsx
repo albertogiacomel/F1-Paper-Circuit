@@ -55,7 +55,7 @@ export function HelpModal({ isOpen, onClose, language, isDarkMode }: HelpModalPr
               </div>
               <div>
                 <h3 className="font-display font-bold text-lg uppercase tracking-tight mb-0.5">{rule.title}</h3>
-                <p className={`text-sm leading-relaxed ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>{rule.desc}</p>
+                <p className={`text-sm leading-relaxed ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>{rule.desc}</p>
               </div>
             </div>
           ))}
