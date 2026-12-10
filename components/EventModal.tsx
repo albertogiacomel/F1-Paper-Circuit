@@ -33,8 +33,8 @@ export function EventModal({ isOpen, type, eventKey, rollValue, onClose, onManua
   if (type === 'MANUAL_INPUT') {
     const DiceIcons = [Dice1, Dice2, Dice3, Dice4, Dice5, Dice6];
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-        <div className="bg-white dark:bg-slate-800 p-8 rounded-3xl shadow-2xl border-4 border-slate-900 max-w-sm w-full">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="bg-white dark:bg-slate-800 p-6 sm:p-8 rounded-3xl shadow-2xl border-4 border-slate-900 max-w-sm w-full max-h-[90dvh] overflow-y-auto">
           <h2 className="text-2xl font-display uppercase mb-6 text-slate-900 dark:text-white text-center">
             {language === 'it' ? 'Inserisci il Dado' : 'Enter Dice Value'}
           </h2>
@@ -59,8 +59,8 @@ export function EventModal({ isOpen, type, eventKey, rollValue, onClose, onManua
   if (type === 'DICE' && rollValue) {
     const DiceIcon = [Dice1, Dice2, Dice3, Dice4, Dice5, Dice6][rollValue - 1] || Dice6;
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm animate-in fade-in duration-200 cursor-pointer" onClick={onClose}>
-        <div className="bg-white dark:bg-slate-800 p-8 rounded-3xl shadow-[8px_8px_0px_0px_rgba(0,0,0,0.5)] border-4 border-slate-900 transform scale-100 animate-in zoom-in-95 duration-300 flex flex-col items-center">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200 cursor-pointer" onClick={onClose}>
+        <div className="bg-white dark:bg-slate-800 p-6 sm:p-8 rounded-3xl shadow-[8px_8px_0px_0px_rgba(0,0,0,0.5)] border-4 border-slate-900 transform scale-100 animate-in zoom-in-95 duration-300 flex flex-col items-center max-h-[90dvh] overflow-y-auto">
           <h2 className="text-2xl font-display uppercase mb-4 dark:text-white">{language === 'it' ? 'Hai tirato...' : 'You rolled...'}</h2>
           <div className="text-blue-600 dark:text-blue-400 animate-bounce"><DiceIcon size={96} /></div>
           <div className="text-6xl font-black font-mono mt-4 text-slate-900 dark:text-white">{rollValue}</div>
@@ -73,8 +73,8 @@ export function EventModal({ isOpen, type, eventKey, rollValue, onClose, onManua
     const event = GAME_EVENTS[eventKey]!;
     const Illustration = event.Illustration;
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-md animate-in fade-in duration-300 cursor-pointer" onClick={onClose}>
-        <div className={`relative w-full max-w-md p-0 rounded-3xl shadow-[12px_12px_0px_0px_rgba(0,0,0,0.4)] border-4 transform transition-all scale-100 ${event.color} bg-white dark:bg-slate-800`}>
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-in fade-in duration-300 cursor-pointer" onClick={onClose}>
+        <div className={`relative w-full max-w-md p-0 rounded-3xl shadow-[12px_12px_0px_0px_rgba(0,0,0,0.4)] border-4 transform transition-all scale-100 max-h-[90dvh] overflow-y-auto ${event.color} bg-white dark:bg-slate-800`}>
           <div className={`h-4 w-full rounded-t-2xl opacity-50 ${event.color.split(' ')[1]}`}></div>
           <div className="p-8 flex flex-col items-center text-center">
             <div className="mb-6 transform hover:scale-110 transition-transform duration-300"><Illustration /></div>
