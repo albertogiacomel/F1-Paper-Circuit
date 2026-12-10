@@ -5,6 +5,7 @@ import { PlayerState, Language } from '../types/index';
 import { AVAILABLE_COLORS } from '../gameConfig/constants';
 import { TRANSLATIONS } from '../gameConfig/i18n/translations';
 import { F1CarIcon } from './Icons';
+import { IconButton, InlineTextField } from './AccessibleControls';
 
 interface PlayerCardProps {
   player: PlayerState;
@@ -29,6 +30,12 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
     }
   }, [isEditing]);
 
+  const handleStartEditing = () => {
+    if (player.isAi) return;
+    setTempName(player.name);
+    setIsEditing(true);
+  };
+
   const handleSave = () => {
     if (tempName.trim()) onNameChange(tempName.trim());
     else setTempName(player.name);
@@ -40,6 +47,11 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
     if (e.key === 'Escape') { setTempName(player.name); setIsEditing(false); }
   };
 
+  const editButtonLabel = language === 'it' ? `Modifica ${player.name}` : `Edit ${player.name}`;
+  const nameInputLabel = language === 'it' ? `Nome ${player.name}` : `${player.name} name`;
+  const saveButtonLabel = language === 'it' ? `Salva nome ${player.name}` : `Save ${player.name} name`;
+  const liveryGroupLabel = language === 'it' ? 'Seleziona scuderia' : 'Select team livery';
+
   return (
     <div className={`
       relative overflow-hidden rounded-xl border-2 transition-all duration-300 transform
@@ -48,7 +60,7 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
         : `opacity-90 lg:opacity-70 grayscale-[0.3] scale-100 lg:scale-95 ${isDarkMode ? 'border-slate-700 bg-slate-900' : 'border-slate-200 bg-slate-50'}`}
       ${isWinner ? 'ring-4 ring-yellow-400 border-yellow-500 opacity-100 grayscale-0 scale-105' : ''}
     `}>
-      {isActive && !isWinner && (
+      {isActive && !isWinner && !isEditing && (
         <div className="absolute top-0 right-0 bg-green-500 text-white text-[8px] lg:text-[10px] font-black uppercase px-1.5 py-0.5 lg:px-2 lg:py-1 rounded-bl-lg shadow-sm animate-pulse z-20">
           {t.your_turn}
         </div>
@@ -57,63 +69,92 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
       <div className={`h-1.5 lg:h-3 w-full transition-colors duration-300 ${player.color}`} />
       
       <div className="p-2 lg:p-4 flex flex-col gap-1.5 lg:gap-3">
-        <div className="flex justify-between items-start">
-          <div className="flex-1 mr-1 min-w-0">
-             <div className="flex items-center gap-1 mb-0.5 lg:mb-1">
-                {player.isAi ? <Bot size={14} className="text-red-500 lg:w-5 lg:h-5"/> : <User size={14} className={`lg:w-5 lg:h-5 ${isDarkMode ? "text-slate-300" : "text-slate-700"}`}/>}
+        <div className="flex justify-between items-center gap-1.5">
+          <div className="flex-1 min-w-0">
+             <div className="flex items-center gap-1.5">
+                {!isEditing && (
+                  player.isAi
+                    ? <Bot size={14} aria-hidden="true" className="text-red-500 shrink-0 lg:w-5 lg:h-5" />
+                    : <User size={14} aria-hidden="true" className={`shrink-0 lg:w-5 lg:h-5 ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`} />
+                )}
                 
                 {isEditing ? (
-                  <div className="flex items-center gap-1 flex-1">
-                    <input
+                  <div className="flex items-center gap-1.5 lg:gap-2 flex-1 min-w-0">
+                    <InlineTextField
                       ref={inputRef}
-                      type="text"
+                      ariaLabel={nameInputLabel}
                       value={tempName}
                       onChange={(e) => setTempName(e.target.value)}
                       onKeyDown={handleKeyDown}
-                      className={`w-full text-sm lg:text-lg font-bold bg-transparent border-b-2 outline-none min-w-[50px] ${isDarkMode ? 'text-white border-blue-500' : 'text-slate-900 border-blue-500'}`}
+                      isDarkMode={isDarkMode}
                       maxLength={12}
                     />
-                    <button onClick={handleSave} className="text-green-500"><Check size={14} /></button>
+                    <IconButton
+                      ariaLabel={saveButtonLabel}
+                      onClick={handleSave}
+                      className="w-7 h-7 lg:w-9 lg:h-9 rounded-lg bg-green-700 hover:bg-green-800 text-white shadow-sm"
+                    >
+                      <Check size={16} aria-hidden="true" />
+                    </IconButton>
                   </div>
-                ) : (
-                  <div 
-                    className={`font-bold text-sm lg:text-lg flex items-center gap-1 lg:gap-2 group cursor-pointer truncate ${isDarkMode ? 'text-white' : 'text-slate-900'}`}
-                    onClick={() => !player.isAi && setIsEditing(true)}
+                ) : player.isAi ? (
+                  <div
+                    className={`font-bold text-sm lg:text-lg flex items-center gap-1 lg:gap-2 truncate ${isDarkMode ? 'text-white' : 'text-slate-900'}`}
                   >
                     <span className="truncate max-w-[80px] lg:max-w-none">{player.name}</span>
-                    {!player.isAi && <Edit2 size={12} className="opacity-0 group-hover:opacity-50 transition-opacity hidden lg:block" />}
                   </div>
+                ) : (
+                  <button
+                    type="button"
+                    aria-label={editButtonLabel}
+                    onClick={handleStartEditing}
+                    className={`a11y-target a11y-focus-ring min-h-[28px] px-1 -mx-1 rounded-md font-bold text-sm lg:text-lg flex items-center gap-1 lg:gap-2 group cursor-pointer truncate text-left ${isDarkMode ? 'text-white' : 'text-slate-900'}`}
+                  >
+                    <span className="truncate max-w-[80px] lg:max-w-none">{player.name}</span>
+                    <Edit2 size={12} aria-hidden="true" className="opacity-60 group-hover:opacity-100 transition-opacity shrink-0 hidden lg:block" />
+                  </button>
                 )}
              </div>
           </div>
 
-          <div className="text-right shrink-0">
-            <div className={`text-[8px] lg:text-[10px] uppercase font-bold tracking-wider flex items-center justify-end gap-1 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
-                <Flag size={8} className="lg:w-[10px] lg:h-[10px]" /> LAPS
+          {!isEditing && (
+            <div className="text-right shrink-0">
+              <div className={`text-[8px] lg:text-[10px] uppercase font-bold tracking-wider flex items-center justify-end gap-1 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                  <Flag size={8} aria-hidden="true" className="lg:w-[10px] lg:h-[10px]" /> LAPS
+              </div>
+              <div className={`text-sm lg:text-2xl font-display leading-none ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
+                  {Math.min(player.laps, totalLaps)}<span className="text-xs lg:text-base text-slate-500">/{totalLaps}</span>
+              </div>
             </div>
-            <div className={`text-sm lg:text-2xl font-display leading-none ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
-                {Math.min(player.laps, totalLaps)}<span className="text-xs lg:text-base text-slate-500">/{totalLaps}</span>
-            </div>
-          </div>
+          )}
         </div>
         
         {isEditing && (
-          <div className="absolute inset-x-0 top-10 bg-white dark:bg-slate-800 z-50 p-2 shadow-lg border-y-2 border-slate-200 dark:border-slate-700 max-h-48 overflow-y-auto">
-            <div className="grid grid-cols-1 gap-1">
+          <div
+            role="radiogroup"
+            aria-label={liveryGroupLabel}
+            className={`rounded-lg border p-1.5 max-h-36 lg:max-h-44 overflow-y-auto ${
+              isDarkMode ? 'bg-slate-900/70 border-slate-700' : 'bg-slate-50 border-slate-200'
+            }`}
+          >
+            <div className="grid grid-cols-1 gap-1.5">
               {AVAILABLE_COLORS.map((c, idx) => (
                 <button
                   key={c.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={player.hexColor === c.hex}
                   onClick={() => onColorChange(idx)}
-                  className={`flex items-center gap-2 p-1.5 rounded border text-left
+                  className={`a11y-target a11y-focus-ring min-h-[28px] flex items-center gap-2 px-2 py-1.5 rounded-lg border text-left transition-colors
                     ${player.hexColor === c.hex 
-                      ? 'bg-blue-50 border-blue-500' 
-                      : (isDarkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-100')}
+                      ? (isDarkMode ? 'bg-blue-950 border-blue-400' : 'bg-blue-50 border-blue-600')
+                      : (isDarkMode ? 'bg-slate-800 border-slate-700 hover:bg-slate-700' : 'bg-white border-slate-200 hover:bg-slate-100')}
                   `}
                 >
-                  <div className="w-8 h-4 shrink-0">
+                  <div className="w-7 h-3.5 shrink-0">
                     <F1CarIcon color={c.hex} borderColor={c.borderHex} className="w-full h-full" />
                   </div>
-                  <span className={`text-[10px] font-bold truncate ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{c.teamName}</span>
+                  <span className={`text-xs font-bold truncate ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{c.teamName}</span>
                 </button>
               ))}
             </div>
