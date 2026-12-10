@@ -43,9 +43,9 @@ export function EventModal({ isOpen, type, eventKey, rollValue, onClose, onManua
         ariaDescribedBy={descId}
         contentKey={type}
         backdropClassName="backdrop:bg-black/60 backdrop:backdrop-blur-sm"
-        className="w-full max-w-sm animate-in fade-in duration-200"
+        className="w-full max-w-sm p-4 animate-in fade-in duration-200"
       >
-        <div className="bg-white dark:bg-slate-800 p-8 rounded-3xl shadow-2xl border-4 border-slate-900 w-full">
+        <div className="bg-white dark:bg-slate-800 p-6 sm:p-8 rounded-3xl shadow-2xl border-4 border-slate-900 w-full max-h-[90dvh] overflow-y-auto">
           <h2 id={titleId} className="text-2xl font-display uppercase mb-6 dark:text-white text-center">
             {language === 'it' ? 'Inserisci il Dado' : 'Enter Dice Value'}
           </h2>
@@ -77,11 +77,11 @@ export function EventModal({ isOpen, type, eventKey, rollValue, onClose, onManua
         ariaLabelledBy={titleId}
         contentKey={type}
         backdropClassName="backdrop:bg-black/40 backdrop:backdrop-blur-sm"
-        className="animate-in fade-in duration-200"
+        className="p-4 animate-in fade-in duration-200"
       >
         <div
           onClick={onClose}
-          className="bg-white dark:bg-slate-800 p-8 rounded-3xl shadow-[8px_8px_0px_0px_rgba(0,0,0,0.5)] border-4 border-slate-900 transform scale-100 animate-in zoom-in-95 duration-300 flex flex-col items-center cursor-pointer"
+          className="bg-white dark:bg-slate-800 p-6 sm:p-8 rounded-3xl shadow-[8px_8px_0px_0px_rgba(0,0,0,0.5)] border-4 border-slate-900 transform scale-100 animate-in zoom-in-95 duration-300 flex flex-col items-center max-h-[90dvh] overflow-y-auto cursor-pointer"
         >
           <h2 id={titleId} className="text-2xl font-display uppercase mb-4 dark:text-white">{language === 'it' ? 'Hai tirato...' : 'You rolled...'}</h2>
           <div className="text-blue-600 dark:text-blue-400 animate-bounce"><DiceIcon size={96} aria-hidden="true" /></div>
@@ -102,9 +102,9 @@ export function EventModal({ isOpen, type, eventKey, rollValue, onClose, onManua
         ariaDescribedBy={descId}
         contentKey={`${type}:${eventKey}`}
         backdropClassName="backdrop:bg-black/60 backdrop:backdrop-blur-md"
-        className="w-full max-w-md animate-in fade-in duration-300"
+        className="w-full max-w-md p-4 animate-in fade-in duration-300"
       >
-        <div className={`relative w-full p-0 rounded-3xl shadow-[12px_12px_0px_0px_rgba(0,0,0,0.4)] border-4 transform transition-all scale-100 ${event.color} bg-white dark:bg-slate-800`}>
+        <div className={`relative w-full p-0 rounded-3xl shadow-[12px_12px_0px_0px_rgba(0,0,0,0.4)] border-4 transform transition-all scale-100 max-h-[90dvh] overflow-y-auto ${event.color} bg-white dark:bg-slate-800`}>
           <div className={`h-4 w-full rounded-t-2xl opacity-50 ${event.color.split(' ')[1]}`}></div>
           <div className="p-8 flex flex-col items-center text-center">
             <div className="mb-6 transform hover:scale-110 transition-transform duration-300"><Illustration /></div>
