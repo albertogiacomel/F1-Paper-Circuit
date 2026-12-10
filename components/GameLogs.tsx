@@ -1,6 +1,6 @@
 
 import React, { useEffect, useRef } from 'react';
-import { GameLog, Language } from '../types/index';
+import { GameLog, Language, TranslationKey } from '../types/index';
 import { TRANSLATIONS } from '../gameConfig/i18n/translations';
 
 interface GameLogsProps {
@@ -9,7 +9,56 @@ interface GameLogsProps {
   isDarkMode: boolean;
 }
 
-export function GameLogs({ logs, language, isDarkMode }: GameLogsProps) {
+export function translateLog(
+  log: GameLog,
+  translations: Record<TranslationKey, string>
+): string {
+  const template = translations[log.translationKey];
+  if (!template) return log.translationKey; // Fallback
+
+  if (!log.args) return template;
+
+  // Replace {key} with value
+  return Object.entries(log.args).reduce((acc, [key, value]) => {
+    return acc.replace(`{${key}}`, String(value));
+  }, template);
+}
+
+interface GameLogRowProps {
+  log: GameLog;
+  translations: Record<TranslationKey, string>;
+  isDarkMode: boolean;
+}
+
+const GameLogRow = React.memo(function GameLogRow({
+  log,
+  translations,
+  isDarkMode,
+}: GameLogRowProps) {
+  return (
+    <div 
+      className={`p-1.5 lg:p-2 rounded border-l-4 leading-tight transition-all
+        ${log.type === 'success' 
+          ? (isDarkMode ? 'bg-green-900/10 border-green-500 text-green-200' : 'bg-green-50 border-green-500 text-green-900') :
+        log.type === 'danger' 
+          ? (isDarkMode ? 'bg-red-900/10 border-red-500 text-red-200' : 'bg-red-50 border-red-500 text-red-900') :
+        log.type === 'warning' 
+          ? (isDarkMode ? 'bg-yellow-900/10 border-yellow-500 text-yellow-200' : 'bg-yellow-50 border-yellow-500 text-yellow-900') :
+          (isDarkMode ? 'bg-blue-900/10 border-blue-500 text-blue-200' : 'bg-slate-50 border-blue-500 text-slate-700')
+      }`}
+      style={log.playerColor ? { 
+        color: log.playerColor, 
+        borderColor: log.playerColor,
+        textShadow: isDarkMode ? '0 0 2px rgba(0,0,0,0.5)' : 'none',
+        fontWeight: 'bold'
+      } : undefined}
+    >
+      {translateLog(log, translations)}
+    </div>
+  );
+});
+
+export const GameLogs = React.memo(function GameLogs({ logs, language, isDarkMode }: GameLogsProps) {
   const logsEndRef = useRef<HTMLDivElement>(null);
   const t = TRANSLATIONS[language];
 
@@ -17,19 +66,6 @@ export function GameLogs({ logs, language, isDarkMode }: GameLogsProps) {
   useEffect(() => {
     logsEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [logs]);
-
-  // Helper function to translate log with args
-  const translateLog = (log: GameLog) => {
-    const template = t[log.translationKey];
-    if (!template) return log.translationKey; // Fallback
-
-    if (!log.args) return template;
-
-    // Replace {key} with value
-    return Object.entries(log.args).reduce((acc, [key, value]) => {
-      return acc.replace(`{${key}}`, String(value));
-    }, template);
-  };
 
   return (
     <div className={`w-full rounded-xl p-3 lg:p-4 border-2 shadow-none lg:shadow-[4px_4px_0px_0px_rgba(30,41,59,1)] flex flex-col overflow-hidden transition-colors
@@ -50,32 +86,16 @@ export function GameLogs({ logs, language, isDarkMode }: GameLogsProps) {
             {t.waiting_start}
           </div>
         )}
-        {logs.map((log) => {
-          return (
-            <div 
-              key={log.id} 
-              className={`p-1.5 lg:p-2 rounded border-l-4 leading-tight transition-all
-                ${log.type === 'success' 
-                  ? (isDarkMode ? 'bg-green-900/10 border-green-500 text-green-200' : 'bg-green-50 border-green-500 text-green-900') :
-                log.type === 'danger' 
-                  ? (isDarkMode ? 'bg-red-900/10 border-red-500 text-red-200' : 'bg-red-50 border-red-500 text-red-900') :
-                log.type === 'warning' 
-                  ? (isDarkMode ? 'bg-yellow-900/10 border-yellow-500 text-yellow-200' : 'bg-yellow-50 border-yellow-500 text-yellow-900') :
-                  (isDarkMode ? 'bg-blue-900/10 border-blue-500 text-blue-200' : 'bg-slate-50 border-blue-500 text-slate-700')
-              }`}
-              style={log.playerColor ? { 
-                color: log.playerColor, 
-                borderColor: log.playerColor,
-                textShadow: isDarkMode ? '0 0 2px rgba(0,0,0,0.5)' : 'none',
-                fontWeight: 'bold'
-              } : {}}
-            >
-              {translateLog(log)}
-            </div>
-          );
-        })}
+        {logs.map((log) => (
+          <GameLogRow
+            key={log.id}
+            log={log}
+            translations={t}
+            isDarkMode={isDarkMode}
+          />
+        ))}
         <div ref={logsEndRef} />
       </div>
     </div>
   );
-}
+});

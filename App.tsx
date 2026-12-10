@@ -23,6 +23,15 @@ const getContrastYIQ = (hexcolor: string) => {
   return (yiq >= 128) ? 'text-slate-900' : 'text-white';
 };
 
+const DESKTOP_MEDIA_QUERY = '(min-width: 1024px)';
+
+const getIsDesktop = () => {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return true;
+  }
+  return window.matchMedia(DESKTOP_MEDIA_QUERY).matches;
+};
+
 export default function App() {
   const {preferences: kitPreferences, effectiveTheme} = useGamePreferences('f1-paper-circuit');
   const language = kitPreferences.language as Language;
@@ -30,6 +39,32 @@ export default function App() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isLogsOpenMobile, setIsLogsOpenMobile] = useState(false);
+  const [isDesktop, setIsDesktop] = useState<boolean>(getIsDesktop);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+    const mediaQuery = window.matchMedia(DESKTOP_MEDIA_QUERY);
+    const handleChange = (event: MediaQueryListEvent) => {
+      setIsDesktop(event.matches);
+      if (event.matches) {
+        setIsLogsOpenMobile(false);
+      }
+    };
+
+    setIsDesktop(mediaQuery.matches);
+    if (mediaQuery.matches) {
+      setIsLogsOpenMobile(false);
+    }
+
+    if (typeof mediaQuery.addEventListener === 'function') {
+      mediaQuery.addEventListener('change', handleChange);
+      return () => mediaQuery.removeEventListener('change', handleChange);
+    }
+    mediaQuery.addListener(handleChange);
+    return () => mediaQuery.removeListener(handleChange);
+  }, []);
 
   const { 
     gameMode, 
@@ -100,7 +135,7 @@ export default function App() {
       />
 
       {/* MOBILE LOGS OVERLAY */}
-      {isLogsOpenMobile && (
+      {!isDesktop && isLogsOpenMobile && (
         <div className="lg:hidden absolute inset-0 z-40 bg-black/50 backdrop-blur-sm flex flex-col justify-end">
            <div className={`w-full h-2/3 rounded-t-2xl p-4 flex flex-col shadow-2xl border-t-2 ${isDarkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'}`}>
               <div className="flex justify-between items-center mb-4">
@@ -199,9 +234,11 @@ export default function App() {
                 </div>
 
                 {/* LOGS (Desktop Only - Mobile uses Overlay) */}
-                <div className="hidden lg:flex flex-1 min-h-[200px] flex-col">
-                    <GameLogs logs={logs} language={language} isDarkMode={isDarkMode} />
-                </div>
+                {isDesktop && (
+                  <div className="hidden lg:flex flex-1 min-h-[200px] flex-col">
+                      <GameLogs logs={logs} language={language} isDarkMode={isDarkMode} />
+                  </div>
+                )}
               </div>
             </>
           )}

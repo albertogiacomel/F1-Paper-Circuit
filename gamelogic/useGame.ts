@@ -1,13 +1,15 @@
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { PlayerId, GameMode, PlayerState, GameLog, EventKey, TranslationKey, TrackDefinition } from '../types/index';
 import { INITIAL_PLAYER_1, INITIAL_PLAYER_2, AVAILABLE_COLORS, DEFAULT_LAPS, MAP_ORDER } from '../gameConfig/constants';
 import { MAPS } from '../gameConfig/maps/index';
 import { calculateMove } from './gameEngine';
 
-const STORAGE_KEY = 'f1_paper_save_v3';
+export const STORAGE_KEY = 'f1_paper_save_v3';
+export const MAX_LOGS = 100;
+export const SAVE_DEBOUNCE_MS = 200;
 
-interface SavedState {
+export interface SavedState {
   gameMode: GameMode;
   activeMapId: string;
   turn: PlayerId;
@@ -17,6 +19,22 @@ interface SavedState {
   logs: GameLog[];
   totalLaps: number;
   manualDiceEnabled: boolean;
+}
+
+export function capLogs(logs: GameLog[]): GameLog[] {
+  return logs.length > MAX_LOGS ? logs.slice(-MAX_LOGS) : logs;
+}
+
+export function appendLogEntry(prev: GameLog[], entry: GameLog): GameLog[] {
+  return capLogs([...prev, entry]);
+}
+
+function writeSavedState(state: SavedState): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.error("Failed to save game", e);
+  }
 }
 
 export function useGame() {
@@ -50,20 +68,37 @@ export function useGame() {
     eventKey: EventKey;
   } | null>(null);
 
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingSaveRef = useRef<SavedState | null>(null);
+  const immediateSaveRef = useRef(false);
+  const prevGameModeRef = useRef<GameMode>(null);
+  const prevWinnerRef = useRef<PlayerId | null>(null);
+
+  const flushPendingSave = useCallback(() => {
+    if (saveTimerRef.current !== null) {
+      clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    const pending = pendingSaveRef.current;
+    if (!pending) return;
+    pendingSaveRef.current = null;
+    writeSavedState(pending);
+  }, []);
+
   const addLog = useCallback((key: TranslationKey, args: Record<string, string|number> = {}, type: GameLog['type'] = 'info', playerColor?: string) => {
-    setLogs(prev => [...prev, { 
+    setLogs(prev => appendLogEntry(prev, { 
         id: Math.random().toString(36), 
         translationKey: key, 
         args, 
         type,
         playerColor
-    }]);
+    }));
   }, []);
 
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      try {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
         const parsed: SavedState = JSON.parse(saved);
         const map = Object.values(MAPS).find(m => m.id === parsed.activeMapId) || MAPS.australia;
         setActiveMap(map);
@@ -72,22 +107,53 @@ export function useGame() {
         setP1(parsed.p1);
         setP2(parsed.p2);
         setWinner(parsed.winner);
-        setLogs(parsed.logs);
+        setLogs(Array.isArray(parsed.logs) ? capLogs(parsed.logs) : []);
         setTotalLaps(parsed.totalLaps || DEFAULT_LAPS);
         setManualDiceEnabled(!!parsed.manualDiceEnabled);
-      } catch (e) {
-        console.error("Failed to load save", e);
+        prevGameModeRef.current = parsed.gameMode;
+        prevWinnerRef.current = parsed.winner;
       }
+    } catch (e) {
+      console.error("Failed to load save", e);
     }
     setInitialized(true);
   }, []);
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleFlush = () => {
+      flushPendingSave();
+    };
+    window.addEventListener('pagehide', handleFlush);
+    window.addEventListener('beforeunload', handleFlush);
+    return () => {
+      window.removeEventListener('pagehide', handleFlush);
+      window.removeEventListener('beforeunload', handleFlush);
+      flushPendingSave();
+    };
+  }, [flushPendingSave]);
+
+  useEffect(() => {
     if (!initialized) return;
-    if (!gameMode) {
-        localStorage.removeItem(STORAGE_KEY);
-        return;
+
+    if (saveTimerRef.current !== null) {
+      clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
     }
+
+    if (!gameMode) {
+      pendingSaveRef.current = null;
+      immediateSaveRef.current = false;
+      prevGameModeRef.current = null;
+      prevWinnerRef.current = winner;
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {
+        console.error("Failed to clear save", e);
+      }
+      return;
+    }
+
     const stateToSave: SavedState = {
       gameMode,
       activeMapId: activeMap.id,
@@ -99,8 +165,27 @@ export function useGame() {
       totalLaps,
       manualDiceEnabled
     };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
-  }, [gameMode, activeMap, turn, p1, p2, winner, logs, totalLaps, manualDiceEnabled, initialized]);
+
+    const shouldWriteImmediately =
+      immediateSaveRef.current ||
+      !prevGameModeRef.current ||
+      (winner !== null && winner !== prevWinnerRef.current);
+
+    immediateSaveRef.current = false;
+    prevGameModeRef.current = gameMode;
+    prevWinnerRef.current = winner;
+
+    if (shouldWriteImmediately) {
+      pendingSaveRef.current = null;
+      writeSavedState(stateToSave);
+      return;
+    }
+
+    pendingSaveRef.current = stateToSave;
+    saveTimerRef.current = setTimeout(() => {
+      flushPendingSave();
+    }, SAVE_DEBOUNCE_MS);
+  }, [gameMode, activeMap, turn, p1, p2, winner, logs, totalLaps, manualDiceEnabled, initialized, flushPendingSave]);
 
   useEffect(() => {
     if (!gameMode || winner || isRolling || modalState.isOpen) return;
@@ -142,6 +227,7 @@ export function useGame() {
   };
   
   const startGame = (mode: GameMode) => {
+    immediateSaveRef.current = true;
     setGameMode(mode);
     setP1({ ...INITIAL_PLAYER_1 });
     setP2({ 
@@ -157,6 +243,7 @@ export function useGame() {
 
   const resetGame = (newMap?: TrackDefinition) => {
     if (!gameMode) return; 
+    immediateSaveRef.current = true;
     setTurn(1);
     setP1({ ...INITIAL_PLAYER_1, name: p1.name });
     setP2({ 
