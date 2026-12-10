@@ -32,9 +32,9 @@ export function GameLogs({ logs, language, isDarkMode }: GameLogsProps) {
   };
 
   return (
-    <div className={`w-full rounded-xl p-3 lg:p-4 border-2 shadow-none lg:shadow-[4px_4px_0px_0px_rgba(30,41,59,1)] flex flex-col overflow-hidden transition-colors
+    <div className={`w-full rounded-xl p-3 lg:p-4 border-2 shadow-none lg:shadow-[4px_4px_0px_0px_rgba(30,41,59,1)] flex flex-col lg:overflow-hidden transition-colors
       ${isDarkMode ? 'bg-slate-900 border-slate-700 lg:shadow-black' : 'bg-white border-slate-200'}
-      h-full
+      min-h-full lg:h-full
     `}>
       <h3 className={`hidden lg:block text-[10px] lg:text-xs font-bold uppercase mb-2 tracking-widest border-b pb-1 shrink-0
          ${isDarkMode ? 'text-slate-400 border-slate-700' : 'text-slate-500 border-slate-200'}
@@ -42,7 +42,9 @@ export function GameLogs({ logs, language, isDarkMode }: GameLogsProps) {
         {t.race_telemetry}
       </h3>
       
-      <div className={`flex-1 overflow-y-auto space-y-2 pr-1 font-mono text-xs lg:text-sm scrollbar-thin scrollbar-track-transparent
+      <div
+        tabIndex={0}
+        className={`flex-1 lg:overflow-y-auto space-y-2 pr-1 font-mono text-xs lg:text-sm scrollbar-thin scrollbar-track-transparent
          ${isDarkMode ? 'scrollbar-thumb-slate-700' : 'scrollbar-thumb-slate-300'}
       `}>
         {logs.length === 0 && (

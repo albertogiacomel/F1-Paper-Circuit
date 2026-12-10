@@ -1,10 +1,11 @@
 
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { X, Map as MapIcon, RotateCw, Info, Dice6, Bot, User } from 'lucide-react';
 import { Language, GameMode } from '../types/index';
 import { TRANSLATIONS } from '../gameConfig/i18n/translations';
 import { MAPS } from '../gameConfig/maps/index';
 import { LAP_OPTIONS, MAP_ORDER } from '../gameConfig/constants';
+import { AccessibleDialog } from './AccessibleDialog';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -27,7 +28,7 @@ const TrackPreview = ({ mapId }: { mapId: string }) => {
     // Default fallback
     const [viewBox, setViewBox] = useState("0 0 100 100");
 
-    useLayoutEffect(() => {
+    useEffect(() => {
         if (!map) return;
 
         if (map.svgPath) {
@@ -88,20 +89,32 @@ export function SettingsModal({
   onMapChange, totalLaps, onLapsChange, manualDiceEnabled, setManualDiceEnabled,
   gameMode, onToggleMode
 }: SettingsModalProps) {
+  const titleId = useId();
   if (!isOpen) return null;
 
   const t = TRANSLATIONS[language];
   const sortedMaps = MAP_ORDER.map(id => (MAPS as any)[id] || null).filter(m => m !== null);
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className={`w-full max-w-md p-6 rounded-2xl shadow-2xl transform transition-all scale-100 max-h-[90vh] overflow-y-auto
+    <AccessibleDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabelledBy={titleId}
+      backdropClassName="backdrop:bg-black/50 backdrop:backdrop-blur-sm"
+      className="w-full max-w-md animate-in fade-in duration-200"
+    >
+      <div className={`w-full p-6 rounded-2xl shadow-2xl transform transition-all scale-100 max-h-[90vh] overflow-y-auto
         ${isDarkMode ? 'bg-slate-800 border-2 border-slate-700 text-white' : 'bg-white border-2 border-slate-800 text-slate-900'}`}>
         
         <div className="flex justify-between items-center mb-6">
-          <h2 className="font-display text-2xl uppercase tracking-wide">{language === 'it' ? 'Configurazione gara' : 'Race setup'}</h2>
-          <button onClick={onClose} className="p-2 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-full transition-colors">
-            <X size={24} />
+          <h2 id={titleId} className="font-display text-2xl uppercase tracking-wide">{language === 'it' ? 'Configurazione gara' : 'Race setup'}</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t.close}
+            className="p-2 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-full transition-colors"
+          >
+            <X size={24} aria-hidden="true" />
           </button>
         </div>
 
@@ -209,9 +222,9 @@ export function SettingsModal({
         </div>
 
         <div className="mt-8 flex justify-end">
-          <button onClick={onClose} className="px-6 py-2 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 font-bold rounded-lg transition-colors">{t.close}</button>
+          <button type="button" onClick={onClose} className="px-6 py-2 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 font-bold rounded-lg transition-colors">{t.close}</button>
         </div>
       </div>
-    </div>
+    </AccessibleDialog>
   );
 }
