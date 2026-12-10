@@ -1,5 +1,6 @@
 import React, { useId } from 'react';
 import { ChevronDown, X } from 'lucide-react';
+import { AccessibleHintText, StatusBadge } from './AccessiblePrimitives';
 
 export const MODAL_FOCUS_RING =
   'focus-visible:!outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-blue-400 dark:focus-visible:ring-offset-slate-800';
@@ -124,9 +125,9 @@ export function ModalSwitchField({
         {label}
       </div>
       {description && (
-        <p id={descriptionId} className="text-xs mb-3 opacity-60">
+        <AccessibleHintText id={descriptionId} isDarkMode={isDarkMode} className="text-xs mb-3">
           {description}
-        </p>
+        </AccessibleHintText>
       )}
       <button
         type="button"
@@ -137,16 +138,20 @@ export function ModalSwitchField({
         onClick={() => onChange(!checked)}
         className={`w-full flex items-center justify-between p-3 rounded-xl border-2 transition-all font-bold ${MODAL_FOCUS_RING} ${
           checked
-            ? 'bg-green-600/20 border-green-500 text-green-500'
+            ? isDarkMode
+              ? 'bg-emerald-950 border-emerald-500 text-emerald-100'
+              : 'bg-emerald-50 border-emerald-600 text-emerald-900'
             : isDarkMode
-              ? 'bg-slate-700 border-slate-600 text-slate-400'
-              : 'bg-slate-100 border-slate-300 text-slate-500'
+              ? 'bg-slate-700 border-slate-600 text-slate-100'
+              : 'bg-slate-100 border-slate-300 text-slate-800'
         }`}
       >
-        <span>{checked ? onLabel : offLabel}</span>
+        <StatusBadge variant={checked ? 'success' : 'neutral'} isDarkMode={isDarkMode}>
+          {checked ? onLabel : offLabel}
+        </StatusBadge>
         <span
           aria-hidden="true"
-          className={`w-10 h-6 rounded-full relative transition-colors ${checked ? 'bg-green-500' : 'bg-slate-400'}`}
+          className={`w-10 h-6 rounded-full relative transition-colors ${checked ? 'bg-emerald-700' : 'bg-slate-500'}`}
         >
           <span
             className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${checked ? 'left-5' : 'left-1'}`}
@@ -198,10 +203,10 @@ export function ModalToggleGroup<T extends string | number>({
               onClick={() => onChange(opt.value)}
               className={`flex-1 py-2 rounded-lg font-bold border-2 transition-all ${MODAL_FOCUS_RING} ${
                 isSelected
-                  ? 'bg-green-600 text-white border-green-700'
+                  ? 'bg-emerald-700 text-white border-emerald-800'
                   : isDarkMode
-                    ? 'bg-slate-700 border-slate-600 hover:border-green-500'
-                    : 'bg-slate-100 border-slate-300 hover:border-green-500'
+                    ? 'bg-slate-700 border-slate-600 text-slate-100 hover:border-emerald-500'
+                    : 'bg-slate-100 border-slate-300 text-slate-900 hover:border-emerald-600'
               }`}
             >
               {opt.label}

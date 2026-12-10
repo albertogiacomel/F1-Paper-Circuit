@@ -16,6 +16,7 @@ export interface GameLog {
   args?: Record<string, string | number>; 
   type: LogType;
   playerColor?: string; // Hex color del player
+  playerId?: PlayerId;
 }
 
 export interface PlayerState {
