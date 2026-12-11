@@ -4,6 +4,7 @@ import { EventKey, Language } from '../types/index';
 import { GAME_EVENTS } from '../gameConfig/events';
 import { TRANSLATIONS } from '../gameConfig/i18n/translations';
 import { AccessibleHintText } from './AccessiblePrimitives';
+import { AccessibleDialog } from './AccessibleDialog';
 
 interface EventModalProps {
   isOpen: boolean;
@@ -206,16 +207,17 @@ export function EventModal({
   if (type === 'MANUAL_INPUT') {
     const DiceIcons = [Dice1, Dice2, Dice3, Dice4, Dice5, Dice6];
     return (
-      <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200"
-        onClick={safeClose}
+      <AccessibleDialog
+        isOpen={isOpen}
+        onClose={onClose}
+        ariaLabelledBy={titleId}
+        ariaDescribedBy={descId}
+        contentKey={type}
+        backdropClassName="backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+        className="w-full max-w-sm p-4 animate-in fade-in duration-200"
       >
         <div
           ref={dialogRef}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={titleId}
-          aria-describedby={descId}
           tabIndex={-1}
           onClick={(e) => e.stopPropagation()}
           data-purpose="manual-input-modal-card"
@@ -242,22 +244,23 @@ export function EventModal({
             {t.select_value}
           </AccessibleHintText>
         </div>
-      </div>
+      </AccessibleDialog>
     );
   }
 
   if (type === 'DICE' && rollValue) {
     const DiceIcon = [Dice1, Dice2, Dice3, Dice4, Dice5, Dice6][rollValue - 1] || Dice6;
     return (
-      <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 backdrop-blur-sm p-4 animate-in fade-in duration-200"
-        onClick={safeClose}
+      <AccessibleDialog
+        isOpen={isOpen}
+        onClose={onClose}
+        ariaLabelledBy={titleId}
+        contentKey={type}
+        backdropClassName="backdrop:bg-slate-950/55 backdrop:backdrop-blur-sm"
+        className="p-4 animate-in fade-in duration-200"
       >
         <div
           ref={dialogRef}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={titleId}
           tabIndex={-1}
           onClick={(e) => e.stopPropagation()}
           data-purpose="dice-modal-card"
@@ -286,7 +289,7 @@ export function EventModal({
             {t.modal_keyboard_hint}
           </p>
         </div>
-      </div>
+      </AccessibleDialog>
     );
   }
 
@@ -297,16 +300,17 @@ export function EventModal({
       event.color.split(' ').find((cls) => cls.startsWith('border-')) || 'border-cyan-400';
 
     return (
-      <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-md p-4 animate-in fade-in duration-300"
-        onClick={safeClose}
+      <AccessibleDialog
+        isOpen={isOpen}
+        onClose={onClose}
+        ariaLabelledBy={titleId}
+        ariaDescribedBy={descId}
+        contentKey={`${type}:${eventKey}`}
+        backdropClassName="backdrop:bg-slate-950/60 backdrop:backdrop-blur-md"
+        className="w-full max-w-[420px] p-4 animate-in fade-in duration-300"
       >
         <div
           ref={dialogRef}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={titleId}
-          aria-describedby={descId}
           tabIndex={-1}
           onClick={(e) => e.stopPropagation()}
           data-purpose="event-modal-card"
@@ -341,7 +345,7 @@ export function EventModal({
             {t.modal_keyboard_hint}
           </p>
         </div>
-      </div>
+      </AccessibleDialog>
     );
   }
 

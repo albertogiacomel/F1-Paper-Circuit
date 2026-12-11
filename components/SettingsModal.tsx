@@ -5,6 +5,7 @@ import { Language, GameMode } from '../types/index';
 import { TRANSLATIONS } from '../gameConfig/i18n/translations';
 import { MAPS } from '../gameConfig/maps/index';
 import { LAP_OPTIONS, MAP_ORDER } from '../gameConfig/constants';
+import { AccessibleDialog } from './AccessibleDialog';
 import {
   MODAL_FOCUS_RING,
   ModalCloseButton,
@@ -103,9 +104,9 @@ export function SettingsModal({
   autoCloseModals, setAutoCloseModals,
   gameMode, onToggleMode
 }: SettingsModalProps) {
+  const titleId = useId();
   const gameModeLabelId = useId();
   const gameModeValueId = useId();
-
   if (!isOpen) return null;
 
   const t = TRANSLATIONS[language];
@@ -120,12 +121,18 @@ export function SettingsModal({
   }));
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className={`w-full max-w-md p-6 rounded-2xl shadow-2xl transform transition-all scale-100 max-h-[90dvh] overflow-y-auto
+    <AccessibleDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabelledBy={titleId}
+      backdropClassName="backdrop:bg-black/50 backdrop:backdrop-blur-sm"
+      className="w-full max-w-md p-4 animate-in fade-in duration-200"
+    >
+      <div className={`w-full p-6 rounded-2xl shadow-2xl transform transition-all scale-100 max-h-[90dvh] overflow-y-auto
         ${isDarkMode ? 'bg-slate-800 border-2 border-slate-700 text-white' : 'bg-white border-2 border-slate-800 text-slate-900'}`}>
         
         <div className="flex justify-between items-center mb-6">
-          <h2 className="font-display text-2xl uppercase tracking-wide">{language === 'it' ? 'Configurazione gara' : 'Race setup'}</h2>
+          <h2 id={titleId} className="font-display text-2xl uppercase tracking-wide">{language === 'it' ? 'Configurazione gara' : 'Race setup'}</h2>
           <ModalCloseButton onClick={onClose} label={t.close} />
         </div>
 
@@ -237,6 +244,6 @@ export function SettingsModal({
           </button>
         </div>
       </div>
-    </div>
+    </AccessibleDialog>
   );
 }

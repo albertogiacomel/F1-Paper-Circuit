@@ -1,8 +1,9 @@
 
-import React from 'react';
+import React, { useId } from 'react';
 import { Dice5, Zap, AlertTriangle, Wrench, Trophy, Move, Flame } from 'lucide-react';
 import { Language } from '../types/index';
 import { TRANSLATIONS } from '../gameConfig/i18n/translations';
+import { AccessibleDialog } from './AccessibleDialog';
 import { MODAL_FOCUS_RING, ModalCloseButton } from './ModalControls';
 
 interface HelpModalProps {
@@ -13,6 +14,7 @@ interface HelpModalProps {
 }
 
 export function HelpModal({ isOpen, onClose, language, isDarkMode }: HelpModalProps) {
+  const titleId = useId();
   if (!isOpen) return null;
 
   const t = TRANSLATIONS[language];
@@ -28,19 +30,30 @@ export function HelpModal({ isOpen, onClose, language, isDarkMode }: HelpModalPr
   ];
 
   return (
-    <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-in fade-in duration-200">
-      <div className={`w-full max-w-lg p-6 rounded-3xl shadow-2xl transform transition-all scale-100 max-h-[85dvh] overflow-hidden flex flex-col
+    <AccessibleDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabelledBy={titleId}
+      backdropClassName="backdrop:bg-black/60 backdrop:backdrop-blur-md"
+      className="w-full max-w-lg p-4 animate-in fade-in duration-200"
+    >
+      <div className={`w-full p-6 rounded-3xl shadow-2xl transform transition-all scale-100 max-h-[85dvh] overflow-hidden flex flex-col
         ${isDarkMode ? 'bg-slate-800 border-2 border-slate-700 text-white' : 'bg-white border-2 border-slate-800 text-slate-900'}`}>
         
         <div className="flex justify-between items-center mb-6 shrink-0">
-          <h2 className="font-display text-3xl uppercase font-black tracking-tighter flex items-center gap-3">
+          <h2 id={titleId} className="font-display text-3xl uppercase font-black tracking-tighter flex items-center gap-3">
              <span className="p-2 bg-blue-600 rounded-lg text-white" aria-hidden="true">?</span>
              {t.help_title}
           </h2>
           <ModalCloseButton onClick={onClose} label={t.close} iconSize={28} />
         </div>
 
-        <div className="flex-1 overflow-y-auto pr-2 space-y-4 scrollbar-thin scrollbar-thumb-slate-400">
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label={t.help_title}
+          className="flex-1 overflow-y-auto pr-2 space-y-4 scrollbar-thin scrollbar-thumb-slate-400"
+        >
           {rules.map((rule, idx) => (
             <div 
               key={idx} 
@@ -70,6 +83,6 @@ export function HelpModal({ isOpen, onClose, language, isDarkMode }: HelpModalPr
           </button>
         </div>
       </div>
-    </div>
+    </AccessibleDialog>
   );
 }
