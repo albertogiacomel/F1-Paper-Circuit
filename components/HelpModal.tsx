@@ -1,9 +1,10 @@
 
 import React, { useId } from 'react';
-import { X, Dice5, Zap, AlertTriangle, Wrench, Trophy, Move, RotateCcw, Flame } from 'lucide-react';
+import { Dice5, Zap, AlertTriangle, Wrench, Trophy, Move, Flame } from 'lucide-react';
 import { Language } from '../types/index';
 import { TRANSLATIONS } from '../gameConfig/i18n/translations';
 import { AccessibleDialog } from './AccessibleDialog';
+import { MODAL_FOCUS_RING, ModalCloseButton } from './ModalControls';
 
 interface HelpModalProps {
   isOpen: boolean;
@@ -44,14 +45,7 @@ export function HelpModal({ isOpen, onClose, language, isDarkMode }: HelpModalPr
              <span className="p-2 bg-blue-600 rounded-lg text-white" aria-hidden="true">?</span>
              {t.help_title}
           </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t.close}
-            className="p-2 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-full transition-colors"
-          >
-            <X size={28} aria-hidden="true" />
-          </button>
+          <ModalCloseButton onClick={onClose} label={t.close} iconSize={28} />
         </div>
 
         <div
@@ -83,7 +77,7 @@ export function HelpModal({ isOpen, onClose, language, isDarkMode }: HelpModalPr
           <button 
             type="button"
             onClick={onClose}
-            className="w-full py-4 bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 text-white font-display font-bold text-xl uppercase tracking-widest rounded-2xl shadow-lg transition-transform active:scale-95"
+            className={`w-full py-4 bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 text-white font-display font-bold text-xl uppercase tracking-widest rounded-2xl shadow-lg transition-transform active:scale-95 ${MODAL_FOCUS_RING}`}
           >
             {t.close}
           </button>

@@ -7,22 +7,15 @@ import { MainMenu } from './components/MainMenu';
 import { PlayerCard } from './components/PlayerCard';
 import { TrackMap } from './components/TrackMap';
 import { GameLogs } from './components/GameLogs';
+import { RaceAnnouncer } from './components/RaceAnnouncer';
 import { SettingsModal } from './components/SettingsModal';
 import { HelpModal } from './components/HelpModal';
 import { EventModal } from './components/EventModal'; 
 import { AccessibleDialog } from './components/AccessibleDialog';
 import { Language } from './types/index';
 import { TRANSLATIONS } from './gameConfig/i18n/translations';
-
-// Helper per determinare il colore del testo ottimale (nero o bianco) su uno sfondo dato
-const getContrastYIQ = (hexcolor: string) => {
-  hexcolor = hexcolor.replace("#", "");
-  const r = parseInt(hexcolor.substr(0, 2), 16);
-  const g = parseInt(hexcolor.substr(2, 2), 16);
-  const b = parseInt(hexcolor.substr(4, 2), 16);
-  const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
-  return (yiq >= 128) ? 'text-slate-900' : 'text-white';
-};
+import { getAccessibleTextColor } from './utils/contrast';
+import { AccessibleHintText } from './components/AccessiblePrimitives';
 
 export default function App() {
   const {preferences: kitPreferences, effectiveTheme} = useGamePreferences('f1-paper-circuit');
@@ -71,11 +64,12 @@ export default function App() {
     backgroundColor: activePlayer.hexColor,
     borderColor: activePlayer.hexBorderColor,
     boxShadow: `0 4px 0 ${activePlayer.hexBorderColor}`,
-    color: getContrastYIQ(activePlayer.hexColor).includes('white') ? 'white' : '#0f172a'
+    color: getAccessibleTextColor(activePlayer.hexColor)
   } : {};
 
   return (
     <div className={`w-full transition-colors duration-300 bg-graph-paper flex flex-col min-h-[100dvh] font-sans`}>
+      <RaceAnnouncer logs={logs} winner={winner} p1={p1} p2={p2} language={language} />
       <SettingsModal 
         isOpen={isSettingsOpen} 
         onClose={() => setIsSettingsOpen(false)}
@@ -114,7 +108,7 @@ export default function App() {
       >
          <div className={`w-full h-full rounded-t-2xl p-4 flex flex-col shadow-2xl border-t-2 ${isDarkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'}`}>
             <div className="flex justify-between items-center mb-4">
-                <h3 id={mobileLogsTitleId} className={`font-bold uppercase ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{t.race_telemetry}</h3>
+                <h2 id={mobileLogsTitleId} className={`font-bold uppercase ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{t.race_telemetry}</h2>
                 <button type="button" onClick={() => setIsLogsOpenMobile(false)} aria-label={t.close} className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center bg-slate-200 dark:bg-slate-700 rounded-full"><X size={20} aria-hidden="true"/></button>
             </div>
             <div tabIndex={0} role="region" aria-label={t.race_telemetry} className="flex-1 overflow-y-auto">
@@ -129,11 +123,11 @@ export default function App() {
           <div className="flex items-center gap-2 lg:gap-4 overflow-hidden">
             <div className="min-w-0">
               <h1 className="font-display text-lg md:text-xl lg:text-3xl uppercase font-black tracking-normal flex items-center gap-2 whitespace-nowrap">
-                <span className="text-red-600">F1</span> <span className="hidden sm:inline">PAPER CIRCUIT</span><span className="sm:hidden">PC</span>
+                <span className={isDarkMode ? 'text-red-400' : 'text-red-600'}>F1</span> <span className="hidden sm:inline">PAPER CIRCUIT</span><span className="sm:hidden">PC</span>
               </h1>
               {gameMode && (
                 <div className="flex flex-row gap-2 mt-0.5">
-                   <p className={`text-[10px] font-bold truncate ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>{activeMap.name}</p>
+                   <AccessibleHintText isDarkMode={isDarkMode} className="text-[10px] font-bold truncate">{activeMap.name}</AccessibleHintText>
                 </div>
               )}
             </div>
@@ -180,7 +174,7 @@ export default function App() {
                         <h2 id={winnerTitleId} className={`text-2xl lg:text-4xl font-display uppercase font-black tracking-normal mb-2 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{t.winner}</h2>
                         <p id={winnerDescId} className={`text-lg lg:text-2xl font-bold mb-6 font-display uppercase ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>{winner === 1 ? p1.name : p2.name} {t.wins}</p>
                         <div className="flex flex-col gap-3">
-                            <button type="button" onClick={() => goToNextMap()} className="w-full flex items-center justify-center gap-2 px-6 py-3 lg:py-4 bg-green-600 hover:bg-green-700 text-white font-bold font-display uppercase text-lg rounded-lg shadow-lg"><span>{t.next_race}</span><ArrowRight size={20} aria-hidden="true" /></button>
+                            <button type="button" onClick={() => goToNextMap()} className="w-full flex items-center justify-center gap-2 px-6 py-3 lg:py-4 bg-emerald-700 hover:bg-emerald-800 text-white font-bold font-display uppercase text-lg rounded-lg shadow-lg"><span>{t.next_race}</span><ArrowRight size={20} aria-hidden="true" /></button>
                             <button type="button" onClick={() => resetGame()} className={`w-full px-6 py-3 font-bold rounded-lg transition-colors ${isDarkMode ? 'bg-slate-700 hover:bg-slate-600 text-slate-200' : 'bg-slate-200 hover:bg-slate-300 text-slate-700'}`}>{t.play_again}</button>
                         </div>
                     </div>
@@ -198,14 +192,14 @@ export default function App() {
 
                 <div className={`border-2 p-2 lg:p-4 rounded-xl shadow-[2px_2px_0px_0px_rgba(30,41,59,1)] lg:shadow-[4px_4px_0px_0px_rgba(30,41,59,1)] transition-colors ${isDarkMode ? 'bg-slate-800 border-slate-600 shadow-black' : 'bg-white border-slate-800'}`}>
                   {winner ? (
-                      <div className={`text-center font-bold py-2 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>{t.race_finished}</div>
+                      <AccessibleHintText as="div" isDarkMode={isDarkMode} className="text-center font-bold py-2">{t.race_finished}</AccessibleHintText>
                   ) : (
                     <button 
                       aria-label={`${isManualTurn ? t.enter_dice : t.roll_dice}: ${activePlayerName}`}
                       onClick={performRoll} 
                       disabled={isRolling || isAiThinking || (turn === 1 ? p1.skipTurn : p2.skipTurn)} 
                       style={rollButtonStyle}
-                      className={`w-full py-3 lg:py-6 rounded-xl font-display text-xl uppercase tracking-wider shadow-lg transition-all transform active:scale-[0.98] flex items-center justify-center gap-3 border-2 ${isRolling || isAiThinking ? 'bg-slate-200 dark:bg-slate-700 text-slate-400 cursor-not-allowed' : ''}`}
+                      className={`w-full py-3 lg:py-6 rounded-xl font-display text-xl uppercase tracking-wider shadow-lg transition-all transform active:scale-[0.98] flex items-center justify-center gap-3 border-2 ${isRolling || isAiThinking ? 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 cursor-not-allowed' : ''}`}
                     >
                       {isRolling ? t.rolling : isAiThinking ? t.ai_thinking : <><Dice5 size={24} /> <span className="truncate">{activePlayerName}</span></>}
                     </button>

@@ -1,11 +1,18 @@
 
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { X, Map as MapIcon, RotateCw, Info, Dice6, Bot, User } from 'lucide-react';
+import { Map as MapIcon, RotateCw, Dice6, Bot, User } from 'lucide-react';
 import { Language, GameMode } from '../types/index';
 import { TRANSLATIONS } from '../gameConfig/i18n/translations';
 import { MAPS } from '../gameConfig/maps/index';
 import { LAP_OPTIONS, MAP_ORDER } from '../gameConfig/constants';
 import { AccessibleDialog } from './AccessibleDialog';
+import {
+  MODAL_FOCUS_RING,
+  ModalCloseButton,
+  ModalSelectField,
+  ModalSwitchField,
+  ModalToggleGroup,
+} from './ModalControls';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -70,7 +77,12 @@ const TrackPreview = ({ mapId }: { mapId: string }) => {
 
     return (
         <div className="w-full h-32 bg-slate-100 dark:bg-slate-900 rounded-xl mb-4 p-4 flex items-center justify-center border-2 border-slate-200 dark:border-slate-700">
-            <svg viewBox={viewBox} className="w-full h-full text-slate-400 dark:text-slate-500 stroke-current fill-none stroke-[2]">
+            <svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox={viewBox}
+                className="w-full h-full text-slate-400 dark:text-slate-500 stroke-current fill-none stroke-[2]"
+            >
                 {map.svgPath ? (
                     <>
                         <path ref={pathRef} d={map.svgPath} stroke="currentColor" strokeWidth="15" fill="none" opacity="0.2" />
@@ -90,10 +102,21 @@ export function SettingsModal({
   gameMode, onToggleMode
 }: SettingsModalProps) {
   const titleId = useId();
+  const gameModeLabelId = useId();
+  const gameModeValueId = useId();
+
   if (!isOpen) return null;
 
   const t = TRANSLATIONS[language];
   const sortedMaps = MAP_ORDER.map(id => (MAPS as any)[id] || null).filter(m => m !== null);
+  const mapOptions = sortedMaps.map((map, index) => ({
+    value: map.id,
+    label: `${index + 1}. ${map.name}`,
+  }));
+  const lapOptions = LAP_OPTIONS.map((opt) => ({
+    value: opt,
+    label: String(opt),
+  }));
 
   return (
     <AccessibleDialog
@@ -108,121 +131,85 @@ export function SettingsModal({
         
         <div className="flex justify-between items-center mb-6">
           <h2 id={titleId} className="font-display text-2xl uppercase tracking-wide">{language === 'it' ? 'Configurazione gara' : 'Race setup'}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t.close}
-            className="p-2 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-full transition-colors"
-          >
-            <X size={24} aria-hidden="true" />
-          </button>
+          <ModalCloseButton onClick={onClose} label={t.close} />
         </div>
 
         <div className="space-y-6">
           {/* Game Mode Toggle */}
           <div>
-            <label className="flex items-center gap-2 font-bold mb-3 text-lg">
-              <Bot size={20} />
+            <div id={gameModeLabelId} className="flex items-center gap-2 font-bold mb-3 text-lg">
+              <Bot size={20} aria-hidden="true" />
               {t.game_mode_label}
-            </label>
-            <button 
+            </div>
+            <button
+              type="button"
+              aria-labelledby={`${gameModeLabelId} ${gameModeValueId}`}
               onClick={onToggleMode}
-              className={`w-full flex items-center justify-between p-3 rounded-xl border-2 transition-all font-bold
+              className={`w-full flex items-center justify-between p-3 rounded-xl border-2 transition-all font-bold ${MODAL_FOCUS_RING}
                 ${isDarkMode ? 'bg-slate-700 border-slate-600' : 'bg-slate-100 border-slate-300'}
               `}
             >
-              <div className="flex items-center gap-2">
-                {gameMode === 'AI' ? <Bot size={20} className="text-purple-500" /> : <User size={20} className="text-blue-500" />}
-                <span>{gameMode === 'AI' ? t.start_ai : t.start_pvp}</span>
-              </div>
-              <div className="text-xs text-blue-500 underline uppercase">Switch</div>
+              <span className="flex items-center gap-2">
+                {gameMode === 'AI' ? (
+                  <Bot size={20} className="text-purple-500" aria-hidden="true" />
+                ) : (
+                  <User size={20} className="text-blue-500" aria-hidden="true" />
+                )}
+                <span id={gameModeValueId}>{gameMode === 'AI' ? t.start_ai : t.start_pvp}</span>
+              </span>
+              <span className={`text-xs underline uppercase ${isDarkMode ? 'text-blue-300' : 'text-blue-700'}`} aria-hidden="true">Switch</span>
             </button>
           </div>
 
           <hr className={`border-t-2 ${isDarkMode ? 'border-slate-700' : 'border-slate-100'}`} />
 
           {/* Manual Dice Toggle */}
-          <div>
-             <label className="flex items-center gap-2 font-bold mb-1 text-lg">
-               <Dice6 size={20} />
-               {t.manual_dice_label}
-             </label>
-             <p className={`text-xs mb-3 opacity-60`}>{t.manual_dice_desc}</p>
-             <button
-               onClick={() => setManualDiceEnabled(!manualDiceEnabled)}
-               className={`w-full flex items-center justify-between p-3 rounded-xl border-2 transition-all font-bold
-                 ${manualDiceEnabled 
-                   ? 'bg-green-600/20 border-green-500 text-green-500' 
-                   : (isDarkMode ? 'bg-slate-700 border-slate-600 text-slate-400' : 'bg-slate-100 border-slate-300 text-slate-500')}
-               `}
-             >
-               <span>{manualDiceEnabled ? 'ON' : 'OFF'}</span>
-               <div className={`w-10 h-6 rounded-full relative transition-colors ${manualDiceEnabled ? 'bg-green-500' : 'bg-slate-400'}`}>
-                  <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${manualDiceEnabled ? 'left-5' : 'left-1'}`} />
-               </div>
-             </button>
-          </div>
+          <ModalSwitchField
+            label={t.manual_dice_label}
+            description={t.manual_dice_desc}
+            icon={<Dice6 size={20} aria-hidden="true" />}
+            checked={manualDiceEnabled}
+            onChange={setManualDiceEnabled}
+            isDarkMode={isDarkMode}
+          />
 
           <hr className={`border-t-2 ${isDarkMode ? 'border-slate-700' : 'border-slate-100'}`} />
 
           {/* Map Selector */}
-          <div>
-            <label className="flex items-center gap-2 font-bold mb-3 text-lg">
-              <MapIcon size={20} />
-              Circuit / Tracciato
-            </label>
-            
-            <TrackPreview mapId={currentMapId} />
-
-            <select
-                value={currentMapId}
-                onChange={(e) => onMapChange(e.target.value)}
-                className={`w-full p-3 rounded-xl font-bold border-2 outline-none appearance-none cursor-pointer transition-all
-                  ${isDarkMode 
-                    ? 'bg-slate-700 border-slate-600 text-white hover:border-blue-500' 
-                    : 'bg-slate-100 border-slate-300 text-slate-900 hover:border-blue-500'}
-                `}
-            >
-                {sortedMaps.map((map, index) => (
-                    <option key={map.id} value={map.id}>
-                        {index + 1}. {map.name}
-                    </option>
-                ))}
-            </select>
-          </div>
+          <ModalSelectField
+            label="Circuit / Tracciato"
+            icon={<MapIcon size={20} aria-hidden="true" />}
+            value={currentMapId}
+            onChange={onMapChange}
+            options={mapOptions}
+            isDarkMode={isDarkMode}
+            beforeSelect={<TrackPreview mapId={currentMapId} />}
+          />
 
           <hr className={`border-t-2 ${isDarkMode ? 'border-slate-700' : 'border-slate-100'}`} />
           
           {/* Lap Selector */}
-          <div>
-             <label className="flex items-center gap-2 font-bold mb-3 text-lg">
-               <RotateCw size={20} />
-               {t.total_laps}
-             </label>
-             <div className="flex gap-2">
-                 {LAP_OPTIONS.map((opt) => (
-                     <button
-                        key={opt}
-                        onClick={() => onLapsChange(opt)}
-                        className={`flex-1 py-2 rounded-lg font-bold border-2 transition-all
-                           ${totalLaps === opt
-                             ? 'bg-green-600 text-white border-green-700'
-                             : (isDarkMode ? 'bg-slate-700 border-slate-600 hover:border-green-500' : 'bg-slate-100 border-slate-300 hover:border-green-500')
-                           }
-                        `}
-                     >
-                        {opt}
-                     </button>
-                 ))}
-             </div>
-          </div>
+          <ModalToggleGroup
+            legend={t.total_laps}
+            icon={<RotateCw size={20} aria-hidden="true" />}
+            options={lapOptions}
+            value={totalLaps}
+            onChange={onLapsChange}
+            isDarkMode={isDarkMode}
+          />
 
           <hr className={`border-t-2 ${isDarkMode ? 'border-slate-700' : 'border-slate-100'}`} />
 
         </div>
 
         <div className="mt-8 flex justify-end">
-          <button type="button" onClick={onClose} className="px-6 py-2 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 font-bold rounded-lg transition-colors">{t.close}</button>
+          <button
+            type="button"
+            onClick={onClose}
+            className={`px-6 py-2 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 font-bold rounded-lg transition-colors ${MODAL_FOCUS_RING}`}
+          >
+            {t.close}
+          </button>
         </div>
       </div>
     </AccessibleDialog>
