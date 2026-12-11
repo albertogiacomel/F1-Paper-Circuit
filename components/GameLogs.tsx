@@ -1,7 +1,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import { GameLog, Language } from '../types/index';
-import { TRANSLATIONS } from '../gameConfig/i18n/translations';
+import { TRANSLATIONS, formatTranslation } from '../gameConfig/i18n/translations';
 import { AccessibleHintText, StatusBadge } from './AccessiblePrimitives';
 
 interface GameLogsProps {
@@ -38,15 +38,7 @@ export function GameLogs({ logs, language, isDarkMode }: GameLogsProps) {
 
   // Helper function to translate log with args
   const translateLog = (log: GameLog) => {
-    const template = t[log.translationKey];
-    if (!template) return log.translationKey; // Fallback
-
-    if (!log.args) return template;
-
-    // Replace {key} with value
-    return Object.entries(log.args).reduce((acc, [key, value]) => {
-      return acc.replace(`{${key}}`, String(value));
-    }, template);
+    return formatTranslation(language, log.translationKey, log.args);
   };
 
   const rowSurfaceHex = isDarkMode ? LOG_ROW_SURFACE_DARK : LOG_ROW_SURFACE_LIGHT;
@@ -56,13 +48,18 @@ export function GameLogs({ logs, language, isDarkMode }: GameLogsProps) {
       ${isDarkMode ? 'bg-slate-900 border-slate-700 lg:shadow-black' : 'bg-white border-slate-300'}
       h-full
     `}>
-      <h3 className={`hidden lg:block text-[10px] lg:text-xs font-bold uppercase mb-2 tracking-wider border-b pb-1.5 shrink-0
+      <h2 className={`hidden lg:block text-[10px] lg:text-xs font-bold uppercase mb-2 tracking-wider border-b pb-1.5 shrink-0
          ${isDarkMode ? 'text-slate-200 border-slate-700' : 'text-slate-800 border-slate-200'}
       `}>
         {t.race_telemetry}
-      </h3>
+      </h2>
       
-      <div ref={logsContainerRef} className={`flex-1 overflow-y-auto space-y-2 pr-1 font-mono text-xs lg:text-sm scrollbar-thin scrollbar-track-transparent
+      <div
+        ref={logsContainerRef}
+        role="log"
+        aria-label={t.race_telemetry}
+        aria-live="off"
+        className={`flex-1 overflow-y-auto space-y-2 pr-1 font-mono text-xs lg:text-sm scrollbar-thin scrollbar-track-transparent
          ${isDarkMode ? 'scrollbar-thumb-slate-700' : 'scrollbar-thumb-slate-300'}
       `}>
         {logs.length === 0 && (

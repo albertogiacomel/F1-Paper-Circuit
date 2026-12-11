@@ -24,9 +24,9 @@ export function MainMenu({ onStart, language, isDarkMode }: MainMenuProps) {
             <Flag size={48} className="text-red-600" />
           </div>
         </div>
-        <h1 className={`font-display text-4xl mb-2 font-black tracking-normal ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
+        <h2 className={`font-display text-4xl mb-2 font-black tracking-normal ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
           <span className={isDarkMode ? 'text-red-400' : 'text-red-600'}>F1 PAPER</span> CIRCUIT
-        </h1>
+        </h2>
         <AccessibleHintText isDarkMode={isDarkMode} className="mb-8 font-medium uppercase tracking-widest text-xs">Ready to race?</AccessibleHintText>
         
         <div className="space-y-4">

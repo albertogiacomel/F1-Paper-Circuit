@@ -7,6 +7,7 @@ import { MainMenu } from './components/MainMenu';
 import { PlayerCard } from './components/PlayerCard';
 import { TrackMap } from './components/TrackMap';
 import { GameLogs } from './components/GameLogs';
+import { RaceAnnouncer } from './components/RaceAnnouncer';
 import { SettingsModal } from './components/SettingsModal';
 import { HelpModal } from './components/HelpModal';
 import { EventModal } from './components/EventModal'; 
@@ -64,6 +65,7 @@ export default function App() {
 
   return (
     <div className={`w-full transition-colors duration-300 bg-graph-paper flex flex-col min-h-[100dvh] font-sans`}>
+      <RaceAnnouncer logs={logs} winner={winner} p1={p1} p2={p2} language={language} />
       <SettingsModal 
         isOpen={isSettingsOpen} 
         onClose={() => setIsSettingsOpen(false)}
@@ -96,7 +98,7 @@ export default function App() {
         <div className="lg:hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-sm flex flex-col justify-end">
            <div className={`w-full h-2/3 rounded-t-2xl p-4 flex flex-col shadow-2xl border-t-2 ${isDarkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'}`}>
               <div className="flex justify-between items-center mb-4">
-                  <h3 className={`font-bold uppercase ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{t.race_telemetry}</h3>
+                  <h2 className={`font-bold uppercase ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{t.race_telemetry}</h2>
                   <button onClick={() => setIsLogsOpenMobile(false)} aria-label={t.close} className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center bg-slate-200 dark:bg-slate-700 rounded-full"><X size={20} aria-hidden="true"/></button>
               </div>
               <div className="flex-1 overflow-y-auto">
