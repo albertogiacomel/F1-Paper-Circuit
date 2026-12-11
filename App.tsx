@@ -51,7 +51,9 @@ export default function App() {
     totalLaps,
     changeTotalLaps,
     manualDiceEnabled,
-    setManualDiceEnabled
+    setManualDiceEnabled,
+    autoCloseModals,
+    setAutoCloseModals
   } = useGame();
 
   const t = TRANSLATIONS[language];
@@ -81,6 +83,8 @@ export default function App() {
         onLapsChange={changeTotalLaps}
         manualDiceEnabled={manualDiceEnabled}
         setManualDiceEnabled={setManualDiceEnabled}
+        autoCloseModals={autoCloseModals}
+        setAutoCloseModals={setAutoCloseModals}
         gameMode={gameMode!}
         onToggleMode={toggleMode}
       />
@@ -95,6 +99,7 @@ export default function App() {
         onClose={handleModalClose}
         onManualSelect={processRollResult}
         language={language}
+        autoCloseModals={autoCloseModals}
       />
 
       {/* MOBILE LOGS OVERLAY */}

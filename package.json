@@ -12,6 +12,7 @@
     "test:contrast": "node --test utils/contrast.test.ts",
     "test:kit": "node --test scripts/game-kit-test.js",
     "test:kit:browser": "node scripts/game-kit-browser-test.js",
+    "test:modal:browser": "node scripts/event-modal-browser-test.js",
     "check:privacy": "node scripts/site-privacy-check.js",
     "check:workflows": "node scripts/ci-workflow-check.js"
   },
