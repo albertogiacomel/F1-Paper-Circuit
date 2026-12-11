@@ -3,6 +3,7 @@ import React, { useEffect } from 'react';
 import { Dice1, Dice2, Dice3, Dice4, Dice5, Dice6 } from 'lucide-react';
 import { EventKey, Language } from '../types/index';
 import { GAME_EVENTS } from '../gameConfig/events';
+import { AccessibleHintText } from './AccessiblePrimitives';
 
 interface EventModalProps {
   isOpen: boolean;
@@ -46,11 +47,13 @@ export function EventModal({ isOpen, type, eventKey, rollValue, onClose, onManua
                 className="flex flex-col items-center gap-2 p-4 rounded-xl border-2 hover:bg-blue-50 dark:hover:bg-slate-700 transition-all border-slate-200 dark:border-slate-700 hover:border-blue-500 text-slate-900 dark:text-white"
               >
                 <Icon size={48} className="text-blue-700 dark:text-blue-400" />
-                <span className="font-bold text-xl">{idx + 1}</span>
+                <span className="font-bold text-xl text-slate-900 dark:text-white">{idx + 1}</span>
               </button>
             ))}
           </div>
-          <p className="mt-6 text-center text-xs text-slate-600 dark:text-slate-300 uppercase font-bold tracking-widest">{language === 'it' ? 'Seleziona valore uscito' : 'Select the rolled value'}</p>
+          <AccessibleHintText className="mt-6 text-center text-xs uppercase font-bold tracking-widest">
+            {language === 'it' ? 'Seleziona valore uscito' : 'Select the rolled value'}
+          </AccessibleHintText>
         </div>
       </div>
     );

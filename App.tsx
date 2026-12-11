@@ -7,12 +7,14 @@ import { MainMenu } from './components/MainMenu';
 import { PlayerCard } from './components/PlayerCard';
 import { TrackMap } from './components/TrackMap';
 import { GameLogs } from './components/GameLogs';
+import { RaceAnnouncer } from './components/RaceAnnouncer';
 import { SettingsModal } from './components/SettingsModal';
 import { HelpModal } from './components/HelpModal';
 import { EventModal } from './components/EventModal'; 
 import { Language } from './types/index';
 import { TRANSLATIONS } from './gameConfig/i18n/translations';
 import { getAccessibleForeground } from './gameConfig/colorTokens';
+import { AccessibleHintText } from './components/AccessiblePrimitives';
 
 export default function App() {
   const {preferences: kitPreferences, effectiveTheme} = useGamePreferences('f1-paper-circuit');
@@ -63,6 +65,7 @@ export default function App() {
 
   return (
     <div className={`w-full transition-colors duration-300 bg-graph-paper flex flex-col min-h-[100dvh] font-sans`}>
+      <RaceAnnouncer logs={logs} winner={winner} p1={p1} p2={p2} language={language} />
       <SettingsModal 
         isOpen={isSettingsOpen} 
         onClose={() => setIsSettingsOpen(false)}
@@ -95,7 +98,7 @@ export default function App() {
         <div className="lg:hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-sm flex flex-col justify-end">
            <div className={`w-full h-2/3 rounded-t-2xl p-4 flex flex-col shadow-2xl border-t-2 ${isDarkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'}`}>
               <div className="flex justify-between items-center mb-4">
-                  <h3 className={`font-bold uppercase ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{t.race_telemetry}</h3>
+                  <h2 className={`font-bold uppercase ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{t.race_telemetry}</h2>
                   <button onClick={() => setIsLogsOpenMobile(false)} aria-label={t.close} className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center bg-slate-200 dark:bg-slate-700 rounded-full"><X size={20} aria-hidden="true"/></button>
               </div>
               <div className="flex-1 overflow-y-auto">
@@ -115,7 +118,7 @@ export default function App() {
               </h1>
               {gameMode && (
                 <div className="flex flex-row gap-2 mt-0.5">
-                   <p className={`text-[10px] font-bold truncate ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>{activeMap.name}</p>
+                   <AccessibleHintText isDarkMode={isDarkMode} className="text-[10px] font-bold truncate">{activeMap.name}</AccessibleHintText>
                 </div>
               )}
             </div>
@@ -175,7 +178,7 @@ export default function App() {
 
                 <div className={`border-2 p-2 lg:p-4 rounded-xl shadow-[2px_2px_0px_0px_rgba(30,41,59,1)] lg:shadow-[4px_4px_0px_0px_rgba(30,41,59,1)] transition-colors ${isDarkMode ? 'bg-slate-800 border-slate-600 shadow-black' : 'bg-white border-slate-800'}`}>
                   {winner ? (
-                      <div className={`text-center font-bold py-2 ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>{t.race_finished}</div>
+                      <AccessibleHintText as="div" isDarkMode={isDarkMode} className="text-center font-bold py-2">{t.race_finished}</AccessibleHintText>
                   ) : (
                     <button 
                       aria-label={`${isManualTurn ? t.enter_dice : t.roll_dice}: ${activePlayerName}`}
