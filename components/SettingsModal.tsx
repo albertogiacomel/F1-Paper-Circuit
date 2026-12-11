@@ -149,7 +149,7 @@ export function SettingsModal({
                 )}
                 <span id={gameModeValueId}>{gameMode === 'AI' ? t.start_ai : t.start_pvp}</span>
               </span>
-              <span className="text-xs text-blue-500 underline uppercase" aria-hidden="true">Switch</span>
+              <span className={`text-xs underline uppercase ${isDarkMode ? 'text-blue-300' : 'text-blue-700'}`} aria-hidden="true">Switch</span>
             </button>
           </div>
 

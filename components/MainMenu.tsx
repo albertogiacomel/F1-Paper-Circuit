@@ -3,6 +3,7 @@ import React from 'react';
 import { Flag, User, Bot } from 'lucide-react';
 import { GameMode, Language } from '../types/index';
 import { TRANSLATIONS } from '../gameConfig/i18n/translations';
+import { AccessibleHintText } from './AccessiblePrimitives';
 
 interface MainMenuProps {
   onStart: (mode: GameMode) => void;
@@ -24,9 +25,9 @@ export function MainMenu({ onStart, language, isDarkMode }: MainMenuProps) {
           </div>
         </div>
         <h2 className={`font-display text-4xl mb-2 font-black tracking-normal ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
-          <span className="text-red-600">F1 PAPER</span> CIRCUIT
+          <span className={isDarkMode ? 'text-red-400' : 'text-red-600'}>F1 PAPER</span> CIRCUIT
         </h2>
-        <p className={`mb-8 font-medium uppercase tracking-widest text-xs ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>Ready to race?</p>
+        <AccessibleHintText isDarkMode={isDarkMode} className="mb-8 font-medium uppercase tracking-widest text-xs">Ready to race?</AccessibleHintText>
         
         <div className="space-y-4">
           <button 
@@ -42,7 +43,7 @@ export function MainMenu({ onStart, language, isDarkMode }: MainMenuProps) {
             </div>
             <div className="text-left">
               <div className="font-bold uppercase">{t.start_pvp}</div>
-              <div className={`text-xs ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>{t.start_pvp_desc}</div>
+              <AccessibleHintText as="div" isDarkMode={isDarkMode} className="text-xs">{t.start_pvp_desc}</AccessibleHintText>
             </div>
           </button>
 
@@ -59,7 +60,7 @@ export function MainMenu({ onStart, language, isDarkMode }: MainMenuProps) {
             </div>
             <div className="text-left">
               <div className="font-bold uppercase">{t.start_ai}</div>
-              <div className={`text-xs ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>{t.start_ai_desc}</div>
+              <AccessibleHintText as="div" isDarkMode={isDarkMode} className="text-xs">{t.start_ai_desc}</AccessibleHintText>
             </div>
           </button>
         </div>
