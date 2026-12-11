@@ -3,6 +3,7 @@ import { Clock, Dice1, Dice2, Dice3, Dice4, Dice5, Dice6, Pause, Play } from 'lu
 import { EventKey, Language } from '../types/index';
 import { GAME_EVENTS } from '../gameConfig/events';
 import { TRANSLATIONS } from '../gameConfig/i18n/translations';
+import { AccessibleHintText } from './AccessiblePrimitives';
 
 interface EventModalProps {
   isOpen: boolean;
@@ -233,13 +234,13 @@ export function EventModal({
                 className="flex flex-col items-center gap-2 p-4 rounded-xl border-2 hover:bg-blue-50 dark:hover:bg-slate-700 transition-all border-slate-200 dark:border-slate-700 hover:border-blue-500 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 text-slate-900 dark:text-white"
               >
                 <Icon size={48} className="text-blue-600 dark:text-blue-400" aria-hidden="true" />
-                <span className="font-bold text-xl">{idx + 1}</span>
+                <span className="font-bold text-xl text-slate-900 dark:text-white">{idx + 1}</span>
               </button>
             ))}
           </div>
-          <p id={descId} className="mt-6 text-center text-xs text-slate-500 dark:text-slate-400 uppercase font-bold tracking-widest">
+          <AccessibleHintText id={descId} className="mt-6 text-center text-xs uppercase font-bold tracking-widest">
             {t.select_value}
-          </p>
+          </AccessibleHintText>
         </div>
       </div>
     );
