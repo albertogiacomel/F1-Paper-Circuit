@@ -91,7 +91,7 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
       )}
       
       <div
-        className="p-2 lg:p-4 flex flex-col gap-1.5 lg:gap-3"
+        className="p-2 lg:p-3 flex flex-col gap-1.5 lg:gap-2"
         onKeyDown={isEditing ? handleEditContainerKeyDown : undefined}
       >
         <div className="flex justify-between items-center gap-1.5">
@@ -100,7 +100,7 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
                 {player.isAi ? (
                   <>
                     <Bot size={14} aria-hidden="true" className="text-red-500 shrink-0 lg:w-5 lg:h-5" />
-                    <span className={`font-bold text-sm lg:text-lg truncate max-w-[80px] lg:max-w-none ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
+                    <span className={`font-bold text-sm lg:text-lg truncate ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
                       {player.name}
                     </span>
                   </>
@@ -132,7 +132,7 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
                     className={`a11y-target a11y-focus-ring min-h-[28px] inline-flex items-center gap-1 lg:gap-1.5 -ml-1 px-1 py-0.5 rounded-md font-bold text-sm lg:text-lg group cursor-pointer max-w-full truncate text-left transition-colors ${isDarkMode ? 'text-white hover:bg-slate-700/60' : 'text-slate-900 hover:bg-slate-100'}`}
                   >
                     <User size={14} className={`lg:w-5 lg:h-5 shrink-0 ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`} aria-hidden="true" />
-                    <span className="truncate max-w-[80px] lg:max-w-none">{player.name}</span>
+                    <span className="truncate">{player.name}</span>
                     <Edit2 size={12} className={`shrink-0 lg:w-3.5 lg:h-3.5 transition-colors hidden lg:block ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`} aria-hidden="true" />
                   </button>
                 )}
