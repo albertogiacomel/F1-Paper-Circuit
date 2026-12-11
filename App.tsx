@@ -1,6 +1,6 @@
 import {useGamePreferences,GameKitControls} from './shared/game-kit';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useId } from 'react';
 import { RotateCcw, Trophy, Dice5, Settings, Maximize, Minimize, Moon, Sun, ArrowRight, HelpCircle, Activity, X } from 'lucide-react';
 import { useGame } from './gamelogic/useGame';
 import { MainMenu } from './components/MainMenu';
@@ -11,9 +11,10 @@ import { RaceAnnouncer } from './components/RaceAnnouncer';
 import { SettingsModal } from './components/SettingsModal';
 import { HelpModal } from './components/HelpModal';
 import { EventModal } from './components/EventModal'; 
+import { AccessibleDialog } from './components/AccessibleDialog';
 import { Language } from './types/index';
 import { TRANSLATIONS } from './gameConfig/i18n/translations';
-import { getAccessibleTextColor } from './utils/contrast';
+import { getAccessibleForeground } from './gameConfig/colorTokens';
 import { AccessibleHintText } from './components/AccessiblePrimitives';
 
 export default function App() {
@@ -23,6 +24,9 @@ export default function App() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isLogsOpenMobile, setIsLogsOpenMobile] = useState(false);
+  const mobileLogsTitleId = useId();
+  const winnerTitleId = useId();
+  const winnerDescId = useId();
 
   const { 
     gameMode, 
@@ -47,7 +51,9 @@ export default function App() {
     totalLaps,
     changeTotalLaps,
     manualDiceEnabled,
-    setManualDiceEnabled
+    setManualDiceEnabled,
+    autoCloseModals,
+    setAutoCloseModals
   } = useGame();
 
   const t = TRANSLATIONS[language];
@@ -60,7 +66,7 @@ export default function App() {
     backgroundColor: activePlayer.hexColor,
     borderColor: activePlayer.hexBorderColor,
     boxShadow: `0 4px 0 ${activePlayer.hexBorderColor}`,
-    color: getAccessibleTextColor(activePlayer.hexColor)
+    color: getAccessibleForeground(activePlayer.hexColor)
   } : {};
 
   return (
@@ -77,6 +83,8 @@ export default function App() {
         onLapsChange={changeTotalLaps}
         manualDiceEnabled={manualDiceEnabled}
         setManualDiceEnabled={setManualDiceEnabled}
+        autoCloseModals={autoCloseModals}
+        setAutoCloseModals={setAutoCloseModals}
         gameMode={gameMode!}
         onToggleMode={toggleMode}
       />
@@ -91,22 +99,28 @@ export default function App() {
         onClose={handleModalClose}
         onManualSelect={processRollResult}
         language={language}
+        autoCloseModals={autoCloseModals}
       />
 
       {/* MOBILE LOGS OVERLAY */}
-      {isLogsOpenMobile && (
-        <div className="lg:hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-sm flex flex-col justify-end">
-           <div className={`w-full h-2/3 rounded-t-2xl p-4 flex flex-col shadow-2xl border-t-2 ${isDarkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'}`}>
-              <div className="flex justify-between items-center mb-4">
-                  <h2 className={`font-bold uppercase ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{t.race_telemetry}</h2>
-                  <button onClick={() => setIsLogsOpenMobile(false)} aria-label={t.close} className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center bg-slate-200 dark:bg-slate-700 rounded-full"><X size={20} aria-hidden="true"/></button>
-              </div>
-              <div className="flex-1 overflow-y-auto">
-                 <GameLogs logs={logs} language={language} isDarkMode={isDarkMode} />
-              </div>
-           </div>
-        </div>
-      )}
+      <AccessibleDialog
+        isOpen={isLogsOpenMobile}
+        onClose={() => setIsLogsOpenMobile(false)}
+        ariaLabelledBy={mobileLogsTitleId}
+        position="bottom"
+        backdropClassName="backdrop:bg-black/50 backdrop:backdrop-blur-sm"
+        className="lg:hidden w-full h-2/3"
+      >
+         <div className={`w-full h-full rounded-t-2xl p-4 flex flex-col shadow-2xl border-t-2 ${isDarkMode ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'}`}>
+            <div className="flex justify-between items-center mb-4">
+                <h2 id={mobileLogsTitleId} className={`font-bold uppercase ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{t.race_telemetry}</h2>
+                <button type="button" onClick={() => setIsLogsOpenMobile(false)} aria-label={t.close} className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center bg-slate-200 dark:bg-slate-700 rounded-full"><X size={20} aria-hidden="true"/></button>
+            </div>
+            <div tabIndex={0} role="region" aria-label={t.race_telemetry} className="flex-1 overflow-y-auto">
+               <GameLogs logs={logs} language={language} isDarkMode={isDarkMode} />
+            </div>
+         </div>
+      </AccessibleDialog>
 
       {/* HEADER */}
       <header className="flex-none p-2 z-10">
@@ -152,19 +166,24 @@ export default function App() {
                 </div>
                 
                 {/* WINNER OVERLAY */}
-                {winner && (
-                    <div className="absolute inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center animate-in fade-in duration-300 p-4">
-                        <div className={`border-4 p-6 lg:p-8 rounded-2xl text-center shadow-2xl transform scale-100 lg:scale-110 max-w-lg w-full ${isDarkMode ? 'bg-slate-800 border-yellow-500' : 'bg-white border-yellow-400'}`}>
-                            <Trophy size={48} className="mx-auto text-yellow-500 mb-4 animate-bounce" />
-                            <h2 className={`text-2xl lg:text-4xl font-display uppercase font-black tracking-normal mb-2 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{t.winner}</h2>
-                            <p className={`text-lg lg:text-2xl font-bold mb-6 font-display uppercase ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>{winner === 1 ? p1.name : p2.name} {t.wins}</p>
-                            <div className="flex flex-col gap-3">
-                                <button onClick={() => goToNextMap()} className="w-full flex items-center justify-center gap-2 px-6 py-3 lg:py-4 bg-emerald-700 hover:bg-emerald-800 text-white font-bold font-display uppercase text-lg rounded-lg shadow-lg"><span>{t.next_race}</span><ArrowRight size={20} /></button>
-                                <button onClick={() => resetGame()} className={`w-full px-6 py-3 font-bold rounded-lg transition-colors ${isDarkMode ? 'bg-slate-700 hover:bg-slate-600 text-slate-200' : 'bg-slate-200 hover:bg-slate-300 text-slate-700'}`}>{t.play_again}</button>
-                            </div>
+                <AccessibleDialog
+                    isOpen={Boolean(winner)}
+                    dismissible={false}
+                    ariaLabelledBy={winnerTitleId}
+                    ariaDescribedBy={winnerDescId}
+                    backdropClassName="backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+                    className="w-full max-w-lg p-4 animate-in fade-in duration-300"
+                >
+                    <div className={`border-4 p-6 lg:p-8 rounded-2xl text-center shadow-2xl transform scale-100 lg:scale-110 w-full ${isDarkMode ? 'bg-slate-800 border-yellow-500' : 'bg-white border-yellow-400'}`}>
+                        <Trophy size={48} className="mx-auto text-yellow-500 mb-4 animate-bounce" aria-hidden="true" />
+                        <h2 id={winnerTitleId} className={`text-2xl lg:text-4xl font-display uppercase font-black tracking-normal mb-2 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{t.winner}</h2>
+                        <p id={winnerDescId} className={`text-lg lg:text-2xl font-bold mb-6 font-display uppercase ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>{winner === 1 ? p1.name : p2.name} {t.wins}</p>
+                        <div className="flex flex-col gap-3">
+                            <button type="button" onClick={() => goToNextMap()} className="w-full flex items-center justify-center gap-2 px-6 py-3 lg:py-4 bg-emerald-700 hover:bg-emerald-800 text-white font-bold font-display uppercase text-lg rounded-lg shadow-lg"><span>{t.next_race}</span><ArrowRight size={20} aria-hidden="true" /></button>
+                            <button type="button" onClick={() => resetGame()} className={`w-full px-6 py-3 font-bold rounded-lg transition-colors ${isDarkMode ? 'bg-slate-700 hover:bg-slate-600 text-slate-200' : 'bg-slate-200 hover:bg-slate-300 text-slate-700'}`}>{t.play_again}</button>
                         </div>
                     </div>
-                )}
+                </AccessibleDialog>
               </div>
 
               {/* RIGHT SIDEBAR (Desktop) / BOTTOM BAR (Mobile) */}
@@ -185,7 +204,7 @@ export default function App() {
                       onClick={performRoll} 
                       disabled={isRolling || isAiThinking || (turn === 1 ? p1.skipTurn : p2.skipTurn)} 
                       style={rollButtonStyle}
-                      className={`w-full py-3 lg:py-6 rounded-xl font-display text-xl uppercase tracking-wider shadow-lg transition-all transform active:scale-[0.98] flex items-center justify-center gap-3 border-2 ${isRolling || isAiThinking ? 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 cursor-not-allowed' : ''}`}
+                      className={`w-full py-3 lg:py-6 rounded-xl font-display font-bold text-xl uppercase tracking-wider shadow-lg transition-all transform active:scale-[0.98] flex items-center justify-center gap-3 border-2 ${isRolling || isAiThinking ? 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 cursor-not-allowed' : ''}`}
                     >
                       {isRolling ? t.rolling : isAiThinking ? t.ai_thinking : <><Dice5 size={24} /> <span className="truncate">{activePlayerName}</span></>}
                     </button>

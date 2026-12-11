@@ -133,7 +133,7 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
                   >
                     <User size={14} className={`lg:w-5 lg:h-5 shrink-0 ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`} aria-hidden="true" />
                     <span className="truncate max-w-[80px] lg:max-w-none">{player.name}</span>
-                    <Edit2 size={12} className={`shrink-0 lg:w-3.5 lg:h-3.5 opacity-60 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity hidden lg:block ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`} aria-hidden="true" />
+                    <Edit2 size={12} className={`shrink-0 lg:w-3.5 lg:h-3.5 transition-colors hidden lg:block ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`} aria-hidden="true" />
                   </button>
                 )}
              </div>
@@ -185,7 +185,7 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
 
         <div className={`flex justify-between items-center rounded-lg p-1.5 lg:p-3 border ${
             isActive
-              ? (isDarkMode ? 'bg-emerald-950/60 border-emerald-700' : 'bg-emerald-50 border-emerald-200')
+              ? (isDarkMode ? 'bg-emerald-950 border-emerald-700' : 'bg-emerald-50 border-emerald-200')
               : (isDarkMode ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200')
           }`}>
            <div className="flex flex-col">

@@ -1,10 +1,11 @@
 
 import React, { useId, useLayoutEffect, useRef, useState } from 'react';
-import { Map as MapIcon, RotateCw, Dice6, Bot, User } from 'lucide-react';
+import { Map as MapIcon, RotateCw, Dice6, Bot, User, Clock } from 'lucide-react';
 import { Language, GameMode } from '../types/index';
 import { TRANSLATIONS } from '../gameConfig/i18n/translations';
 import { MAPS } from '../gameConfig/maps/index';
 import { LAP_OPTIONS, MAP_ORDER } from '../gameConfig/constants';
+import { AccessibleDialog } from './AccessibleDialog';
 import {
   MODAL_FOCUS_RING,
   ModalCloseButton,
@@ -24,6 +25,8 @@ interface SettingsModalProps {
   onLapsChange: (laps: number) => void;
   manualDiceEnabled: boolean;
   setManualDiceEnabled: (val: boolean) => void;
+  autoCloseModals: boolean;
+  setAutoCloseModals: (val: boolean) => void;
   gameMode: GameMode;
   onToggleMode: () => void;
 }
@@ -98,11 +101,11 @@ const TrackPreview = ({ mapId }: { mapId: string }) => {
 export function SettingsModal({ 
   isOpen, onClose, language, isDarkMode, currentMapId,
   onMapChange, totalLaps, onLapsChange, manualDiceEnabled, setManualDiceEnabled,
+  autoCloseModals, setAutoCloseModals,
   gameMode, onToggleMode
 }: SettingsModalProps) {
   const gameModeLabelId = useId();
   const gameModeValueId = useId();
-
   if (!isOpen) return null;
 
   const t = TRANSLATIONS[language];
@@ -117,14 +120,15 @@ export function SettingsModal({
   }));
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="settings-modal-title"
-        className={`w-full max-w-md p-6 rounded-2xl shadow-2xl transform transition-all scale-100 max-h-[90dvh] overflow-y-auto
-        ${isDarkMode ? 'bg-slate-800 border-2 border-slate-700 text-white' : 'bg-white border-2 border-slate-800 text-slate-900'}`}
-      >
+    <AccessibleDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabelledBy="settings-modal-title"
+      backdropClassName="backdrop:bg-black/50 backdrop:backdrop-blur-sm"
+      className="w-full max-w-md p-4 animate-in fade-in duration-200"
+    >
+      <div className={`w-full p-6 rounded-2xl shadow-2xl transform transition-all scale-100 max-h-[90dvh] overflow-y-auto
+        ${isDarkMode ? 'bg-slate-800 border-2 border-slate-700 text-white' : 'bg-white border-2 border-slate-800 text-slate-900'}`}>
         
         <div className="flex justify-between items-center mb-6">
           <h2 id="settings-modal-title" className="font-display text-2xl uppercase tracking-wide">{language === 'it' ? 'Configurazione gara' : 'Race setup'}</h2>
@@ -173,6 +177,36 @@ export function SettingsModal({
 
           <hr className={`border-t-2 ${isDarkMode ? 'border-slate-700' : 'border-slate-100'}`} />
 
+          {/* Auto-Close Modals Toggle */}
+          <div>
+             <label className="flex items-center gap-2 font-bold mb-1 text-lg" id="auto-close-modals-label">
+               <Clock size={20} aria-hidden="true" />
+               {t.auto_close_modals_label}
+             </label>
+             <p className="text-xs mb-3 opacity-60" id="auto-close-modals-desc">{t.auto_close_modals_desc}</p>
+             <button
+               type="button"
+               role="switch"
+               aria-checked={autoCloseModals}
+               aria-labelledby="auto-close-modals-label"
+               aria-describedby="auto-close-modals-desc"
+               data-setting-auto-close="true"
+               onClick={() => setAutoCloseModals(!autoCloseModals)}
+               className={`w-full flex items-center justify-between p-3 rounded-xl border-2 transition-all font-bold
+                 ${autoCloseModals 
+                   ? 'bg-green-600/20 border-green-500 text-green-600 dark:text-green-400' 
+                   : (isDarkMode ? 'bg-slate-700 border-slate-600 text-slate-400' : 'bg-slate-100 border-slate-300 text-slate-500')}
+               `}
+             >
+               <span>{autoCloseModals ? 'ON' : 'OFF'}</span>
+               <div className={`w-10 h-6 rounded-full relative transition-colors ${autoCloseModals ? 'bg-green-500' : 'bg-slate-400'}`}>
+                  <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${autoCloseModals ? 'left-5' : 'left-1'}`} />
+               </div>
+             </button>
+          </div>
+
+          <hr className={`border-t-2 ${isDarkMode ? 'border-slate-700' : 'border-slate-100'}`} />
+
           {/* Map Selector */}
           <ModalSelectField
             id="settings-circuit-select"
@@ -213,6 +247,6 @@ export function SettingsModal({
           </button>
         </div>
       </div>
-    </div>
+    </AccessibleDialog>
   );
 }
