@@ -235,7 +235,7 @@ export function EventModal({
                 onClick={() => onManualSelect?.(idx + 1)}
                 className="flex flex-col items-center gap-2 p-4 rounded-xl border-2 hover:bg-blue-50 dark:hover:bg-slate-700 transition-all border-slate-200 dark:border-slate-700 hover:border-blue-500 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 text-slate-900 dark:text-white"
               >
-                <Icon size={48} className="text-blue-600 dark:text-blue-400" aria-hidden="true" />
+                <Icon size={48} className="text-blue-700 dark:text-blue-400" aria-hidden="true" />
                 <span className="font-bold text-xl text-slate-900 dark:text-white">{idx + 1}</span>
               </button>
             ))}

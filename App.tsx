@@ -14,7 +14,7 @@ import { EventModal } from './components/EventModal';
 import { AccessibleDialog } from './components/AccessibleDialog';
 import { Language } from './types/index';
 import { TRANSLATIONS } from './gameConfig/i18n/translations';
-import { getAccessibleTextColor } from './utils/contrast';
+import { getAccessibleForeground } from './gameConfig/colorTokens';
 import { AccessibleHintText } from './components/AccessiblePrimitives';
 
 export default function App() {
@@ -66,7 +66,7 @@ export default function App() {
     backgroundColor: activePlayer.hexColor,
     borderColor: activePlayer.hexBorderColor,
     boxShadow: `0 4px 0 ${activePlayer.hexBorderColor}`,
-    color: getAccessibleTextColor(activePlayer.hexColor)
+    color: getAccessibleForeground(activePlayer.hexColor)
   } : {};
 
   return (
@@ -204,7 +204,7 @@ export default function App() {
                       onClick={performRoll} 
                       disabled={isRolling || isAiThinking || (turn === 1 ? p1.skipTurn : p2.skipTurn)} 
                       style={rollButtonStyle}
-                      className={`w-full py-3 lg:py-6 rounded-xl font-display text-xl uppercase tracking-wider shadow-lg transition-all transform active:scale-[0.98] flex items-center justify-center gap-3 border-2 ${isRolling || isAiThinking ? 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 cursor-not-allowed' : ''}`}
+                      className={`w-full py-3 lg:py-6 rounded-xl font-display font-bold text-xl uppercase tracking-wider shadow-lg transition-all transform active:scale-[0.98] flex items-center justify-center gap-3 border-2 ${isRolling || isAiThinking ? 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 cursor-not-allowed' : ''}`}
                     >
                       {isRolling ? t.rolling : isAiThinking ? t.ai_thinking : <><Dice5 size={24} /> <span className="truncate">{activePlayerName}</span></>}
                     </button>

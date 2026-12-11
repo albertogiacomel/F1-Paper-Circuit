@@ -123,7 +123,7 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
                         type="button"
                         onClick={handleSave}
                         aria-label={t.save_player}
-                        className={`p-1 rounded-md text-green-600 hover:text-green-700 dark:text-green-400 dark:hover:text-green-300 transition-colors shrink-0 ${focusRingClass}`}
+                        className={`p-1 rounded-md text-emerald-700 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300 transition-colors shrink-0 ${focusRingClass}`}
                       >
                         <Check size={14} aria-hidden="true" />
                       </button>
@@ -139,7 +139,7 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
                   >
                     <User size={14} className={`lg:w-5 lg:h-5 shrink-0 ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`} aria-hidden="true" />
                     <span className="truncate max-w-[80px] lg:max-w-none">{player.name}</span>
-                    <Edit2 size={12} className={`shrink-0 lg:w-3.5 lg:h-3.5 opacity-60 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`} aria-hidden="true" />
+                    <Edit2 size={12} className={`shrink-0 lg:w-3.5 lg:h-3.5 transition-colors ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`} aria-hidden="true" />
                   </button>
                 )}
              </div>
@@ -166,8 +166,8 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
                   onClick={() => onColorChange(idx)}
                   className={`flex items-center gap-2 p-1.5 rounded border text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-transparent focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1 ${isDarkMode ? 'focus-visible:ring-offset-slate-800' : 'focus-visible:ring-offset-white'}
                     ${player.hexColor === c.hex 
-                      ? (isDarkMode ? 'bg-blue-900/60 border-blue-400' : 'bg-blue-50 border-blue-500')
-                      : (isDarkMode ? 'bg-slate-900 border-slate-700 hover:bg-slate-700/60' : 'bg-white border-slate-100 hover:bg-slate-50')}
+                      ? (isDarkMode ? 'bg-blue-950 border-blue-400' : 'bg-blue-50 border-blue-600')
+                      : (isDarkMode ? 'bg-slate-900 border-slate-700 hover:bg-slate-800' : 'bg-white border-slate-200 hover:bg-slate-50')}
                   `}
                 >
                   <div className="w-8 h-4 shrink-0">
@@ -182,7 +182,7 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
 
         <div className={`flex justify-between items-center rounded-lg p-1.5 lg:p-3 border ${
             isActive
-              ? (isDarkMode ? 'bg-emerald-950/60 border-emerald-700' : 'bg-emerald-50 border-emerald-200')
+              ? (isDarkMode ? 'bg-emerald-950 border-emerald-700' : 'bg-emerald-50 border-emerald-200')
               : (isDarkMode ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200')
           }`}>
            <div className="flex flex-col">

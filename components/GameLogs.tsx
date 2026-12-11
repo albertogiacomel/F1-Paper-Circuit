@@ -2,6 +2,8 @@
 import React, { useEffect, useRef } from 'react';
 import { GameLog, Language } from '../types/index';
 import { TRANSLATIONS, formatTranslation } from '../gameConfig/i18n/translations';
+import { AVAILABLE_COLORS } from '../gameConfig/constants';
+import { getContrastRatio } from '../gameConfig/colorTokens';
 import { AccessibleHintText, StatusBadge } from './AccessiblePrimitives';
 
 interface GameLogsProps {
@@ -43,6 +45,22 @@ export function GameLogs({ logs, language, isDarkMode }: GameLogsProps) {
 
   const rowSurfaceHex = isDarkMode ? LOG_ROW_SURFACE_DARK : LOG_ROW_SURFACE_LIGHT;
 
+  const getPlayerAccentColor = (playerColor: string) => {
+    const team = AVAILABLE_COLORS.find(
+      (c) => c.hex.toLowerCase() === playerColor.toLowerCase()
+    );
+    if (getContrastRatio(playerColor, rowSurfaceHex) >= 1.8) {
+      return playerColor;
+    }
+    if (team) {
+      if (getContrastRatio(team.borderHex, rowSurfaceHex) >= 1.8) {
+        return team.borderHex;
+      }
+      return isDarkMode ? team.textDark : team.textLight;
+    }
+    return isDarkMode ? '#CBD5E1' : '#475569';
+  };
+
   return (
     <div className={`w-full rounded-xl p-3 lg:p-4 border-2 shadow-none lg:shadow-[4px_4px_0px_0px_rgba(30,41,59,1)] flex flex-col lg:overflow-hidden transition-colors
       ${isDarkMode ? 'bg-slate-900 border-slate-700 lg:shadow-black' : 'bg-white border-slate-300'}
@@ -70,14 +88,26 @@ export function GameLogs({ logs, language, isDarkMode }: GameLogsProps) {
         )}
         {logs.map((log) => {
           const pillLabel = getLogPillLabel(log);
+          const accentColor = log.playerColor ? getPlayerAccentColor(log.playerColor) : undefined;
+          const semanticBorderClass = log.playerColor
+            ? ''
+            : log.type === 'success'
+              ? (isDarkMode ? 'border-l-emerald-400' : 'border-l-emerald-600')
+              : log.type === 'danger'
+                ? (isDarkMode ? 'border-l-red-400' : 'border-l-red-600')
+                : log.type === 'warning'
+                  ? (isDarkMode ? 'border-l-amber-400' : 'border-l-amber-600')
+                  : (isDarkMode ? 'border-l-blue-400' : 'border-l-blue-600');
+
           return (
             <div
               key={log.id}
-              className={`px-2.5 py-2 rounded-md border flex items-center gap-2.5 leading-snug transition-colors ${
+              className={`px-2.5 py-2 rounded-md border border-l-4 flex items-center gap-2.5 leading-snug transition-colors ${
                 isDarkMode
                   ? 'bg-slate-800 border-slate-700 text-slate-100'
                   : 'bg-slate-50 border-slate-200 text-slate-900'
-              }`}
+              } ${semanticBorderClass}`}
+              style={accentColor ? { borderLeftColor: accentColor } : undefined}
             >
               {log.playerColor ? (
                 <StatusBadge
