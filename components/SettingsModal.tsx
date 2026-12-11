@@ -104,7 +104,6 @@ export function SettingsModal({
   autoCloseModals, setAutoCloseModals,
   gameMode, onToggleMode
 }: SettingsModalProps) {
-  const titleId = useId();
   const gameModeLabelId = useId();
   const gameModeValueId = useId();
   if (!isOpen) return null;
@@ -124,7 +123,7 @@ export function SettingsModal({
     <AccessibleDialog
       isOpen={isOpen}
       onClose={onClose}
-      ariaLabelledBy={titleId}
+      ariaLabelledBy="settings-modal-title"
       backdropClassName="backdrop:bg-black/50 backdrop:backdrop-blur-sm"
       className="w-full max-w-md p-4 animate-in fade-in duration-200"
     >
@@ -132,7 +131,7 @@ export function SettingsModal({
         ${isDarkMode ? 'bg-slate-800 border-2 border-slate-700 text-white' : 'bg-white border-2 border-slate-800 text-slate-900'}`}>
         
         <div className="flex justify-between items-center mb-6">
-          <h2 id={titleId} className="font-display text-2xl uppercase tracking-wide">{language === 'it' ? 'Configurazione gara' : 'Race setup'}</h2>
+          <h2 id="settings-modal-title" className="font-display text-2xl uppercase tracking-wide">{language === 'it' ? 'Configurazione gara' : 'Race setup'}</h2>
           <ModalCloseButton onClick={onClose} label={t.close} />
         </div>
 
@@ -147,8 +146,8 @@ export function SettingsModal({
               type="button"
               aria-labelledby={`${gameModeLabelId} ${gameModeValueId}`}
               onClick={onToggleMode}
-              className={`w-full flex items-center justify-between p-3 rounded-xl border-2 transition-all font-bold ${MODAL_FOCUS_RING}
-                ${isDarkMode ? 'bg-slate-700 border-slate-600' : 'bg-slate-100 border-slate-300'}
+              className={`w-full min-h-[44px] flex items-center justify-between p-3 rounded-xl border-2 transition-colors font-bold ${MODAL_FOCUS_RING}
+                ${isDarkMode ? 'bg-slate-700 border-slate-500 text-white' : 'bg-slate-100 border-slate-400 text-slate-900'}
               `}
             >
               <span className="flex items-center gap-2">
@@ -167,6 +166,7 @@ export function SettingsModal({
 
           {/* Manual Dice Toggle */}
           <ModalSwitchField
+            id="manual-dice-switch"
             label={t.manual_dice_label}
             description={t.manual_dice_desc}
             icon={<Dice6 size={20} aria-hidden="true" />}
@@ -209,6 +209,7 @@ export function SettingsModal({
 
           {/* Map Selector */}
           <ModalSelectField
+            id="settings-circuit-select"
             label="Circuit / Tracciato"
             icon={<MapIcon size={20} aria-hidden="true" />}
             value={currentMapId}
@@ -238,7 +239,9 @@ export function SettingsModal({
           <button
             type="button"
             onClick={onClose}
-            className={`px-6 py-2 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 font-bold rounded-lg transition-colors ${MODAL_FOCUS_RING}`}
+            className={`min-h-[40px] px-6 py-2 font-bold rounded-lg transition-colors ${MODAL_FOCUS_RING} ${
+              isDarkMode ? 'bg-slate-700 hover:bg-slate-600 text-white' : 'bg-slate-200 hover:bg-slate-300 text-slate-900'
+            }`}
           >
             {t.close}
           </button>
