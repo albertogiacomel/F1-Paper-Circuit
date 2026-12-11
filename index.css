@@ -159,3 +159,119 @@ html {
     width: 420px;
   }
 }
+
+/* Shared accessibility tokens (WCAG 2.2: 2.4.7 C40/C45, 2.5.8 C42, 1.4.11 G207/G209) */
+:root {
+  --a11y-target-min: 24px;
+  --a11y-target-comfortable: 28px;
+
+  /* Two-color focus indicator tokens (light theme default) */
+  --a11y-focus-outer: #1d4ed8;
+  --a11y-focus-inner: #ffffff;
+  --a11y-focus-width: 3px;
+  --a11y-focus-offset: 2px;
+
+  /* Non-text contrast tokens for switches (light theme) */
+  --a11y-switch-surface-off: #f1f5f9;
+  --a11y-switch-surface-on: #f0fdf4;
+  --a11y-switch-track-off: #475569;
+  --a11y-switch-track-border-off: #334155;
+  --a11y-switch-track-on: #15803d;
+  --a11y-switch-track-border-on: #166534;
+  --a11y-switch-thumb: #ffffff;
+
+  /* Non-text contrast tokens for TrackMap markers */
+  --a11y-track-drs-bg: #0e7490;
+  --a11y-track-drs-fg: #ffffff;
+  --a11y-track-drs-stroke: #ffffff;
+  --a11y-track-cell-bg: #ffffff;
+  --a11y-track-cell-bg-opacity: 0.95;
+  --a11y-track-cell-border: #0f172a;
+  --a11y-track-cell-text: #1e293b;
+  --a11y-track-cell-text-opacity: 0.95;
+}
+
+/* Dark theme overrides synchronized with Tailwind .dark and game-kit data-ag-theme */
+.dark,
+.ag-game[data-ag-theme='dark'] {
+  --a11y-focus-outer: var(--ag-focus, #93c5fd);
+  --a11y-focus-inner: #0f172a;
+
+  --a11y-switch-surface-off: #334155;
+  --a11y-switch-surface-on: #0f172a;
+  --a11y-switch-track-off: #0f172a;
+  --a11y-switch-track-border-off: #cbd5e1;
+  --a11y-switch-track-on: #15803d;
+  --a11y-switch-track-border-on: #86efac;
+  --a11y-switch-thumb: #ffffff;
+}
+
+/* Colorblind theme integration with game-kit --ag-focus */
+.ag-game[data-ag-theme='colorblind'] {
+  --a11y-focus-outer: var(--ag-focus, #d55e00);
+  --a11y-focus-inner: #ffffff;
+}
+
+/* High contrast integration with game-kit data-ag-contrast="high" */
+.ag-game[data-ag-contrast='high'] {
+  --a11y-focus-outer: var(--ag-focus, #000000);
+  --a11y-focus-inner: #ffffff;
+  --a11y-focus-width: 4px;
+  --a11y-track-cell-bg-opacity: 1;
+  --a11y-track-cell-text-opacity: 1;
+}
+
+.ag-game[data-ag-theme='dark'][data-ag-contrast='high'] {
+  --a11y-focus-outer: var(--ag-focus, #ffffff);
+  --a11y-focus-inner: #000000;
+  --a11y-focus-width: 4px;
+}
+
+/* Minimum pointer target utility (WCAG 2.5.8 C42) */
+.a11y-target {
+  min-width: var(--a11y-target-min);
+  min-height: var(--a11y-target-min);
+}
+
+/* Two-color focus-visible utility (WCAG 2.4.7 C40 & C45) */
+/* Higher specificity than .ag-game :focus-visible in vendored game-ui.css */
+.ag-game .a11y-focus-ring:focus-visible,
+.a11y-focus-ring:focus-visible {
+  outline: var(--a11y-focus-width) solid var(--a11y-focus-outer);
+  outline-offset: var(--a11y-focus-offset);
+  box-shadow: 0 0 0 2px var(--a11y-focus-inner);
+}
+
+/* Switch track & thumb powered by shared contrast tokens */
+.a11y-switch-track {
+  background-color: var(--a11y-switch-track-off);
+  border: 2px solid var(--a11y-switch-track-border-off);
+}
+
+.a11y-switch-track[data-checked='true'] {
+  background-color: var(--a11y-switch-track-on);
+  border-color: var(--a11y-switch-track-border-on);
+}
+
+.a11y-switch-thumb {
+  background-color: var(--a11y-switch-thumb);
+}
+
+/* Windows High Contrast / Forced Colors support */
+@media (forced-colors: active) {
+  .ag-game .a11y-focus-ring:focus-visible,
+  .a11y-focus-ring:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  .a11y-switch-track {
+    border: 2px solid ButtonText;
+    forced-color-adjust: auto;
+  }
+
+  .a11y-switch-thumb {
+    background-color: ButtonText;
+  }
+}

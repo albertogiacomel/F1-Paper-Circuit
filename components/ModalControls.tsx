@@ -1,9 +1,9 @@
 import React, { useId } from 'react';
-import { ChevronDown, X } from 'lucide-react';
+import { X } from 'lucide-react';
+import { AccessibleSelect, AccessibleSwitch, IconButton } from './AccessibleControls';
 import { AccessibleHintText, StatusBadge } from './AccessiblePrimitives';
 
-export const MODAL_FOCUS_RING =
-  'focus-visible:!outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-blue-400 dark:focus-visible:ring-offset-slate-800';
+export const MODAL_FOCUS_RING = 'a11y-target a11y-focus-ring';
 
 interface ModalCloseButtonProps {
   onClick: () => void;
@@ -19,14 +19,14 @@ export function ModalCloseButton({
   className = '',
 }: ModalCloseButtonProps) {
   return (
-    <button
-      type="button"
+    <IconButton
+      ariaLabel={label}
+      size="md"
       onClick={onClick}
-      aria-label={label}
-      className={`p-2 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-full transition-colors ${MODAL_FOCUS_RING} ${className}`.trim()}
+      className={`hover:bg-slate-200 dark:hover:bg-slate-700 rounded-full ${className}`.trim()}
     >
       <X size={iconSize} aria-hidden="true" />
-    </button>
+    </IconButton>
   );
 }
 
@@ -36,6 +36,7 @@ export interface ModalSelectOption {
 }
 
 interface ModalSelectFieldProps {
+  id?: string;
   label: string;
   icon?: React.ReactNode;
   value: string;
@@ -46,6 +47,7 @@ interface ModalSelectFieldProps {
 }
 
 export function ModalSelectField({
+  id,
   label,
   icon,
   value,
@@ -54,7 +56,8 @@ export function ModalSelectField({
   isDarkMode,
   beforeSelect,
 }: ModalSelectFieldProps) {
-  const selectId = useId();
+  const generatedId = useId();
+  const selectId = id ?? generatedId;
 
   return (
     <div>
@@ -65,36 +68,24 @@ export function ModalSelectField({
 
       {beforeSelect}
 
-      <div className="relative">
-        <select
-          id={selectId}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className={`w-full p-3 pr-10 rounded-xl font-bold border-2 appearance-none cursor-pointer transition-all ${MODAL_FOCUS_RING} ${
-            isDarkMode
-              ? 'bg-slate-700 border-slate-600 text-white hover:border-blue-500'
-              : 'bg-slate-100 border-slate-300 text-slate-900 hover:border-blue-500'
-          }`}
-        >
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-        <ChevronDown
-          size={20}
-          aria-hidden="true"
-          className={`pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 ${
-            isDarkMode ? 'text-slate-300' : 'text-slate-600'
-          }`}
-        />
-      </div>
+      <AccessibleSelect
+        id={selectId}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        isDarkMode={isDarkMode}
+      >
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </AccessibleSelect>
     </div>
   );
 }
 
 interface ModalSwitchFieldProps {
+  id?: string;
   label: string;
   description?: string;
   icon?: React.ReactNode;
@@ -106,6 +97,7 @@ interface ModalSwitchFieldProps {
 }
 
 export function ModalSwitchField({
+  id,
   label,
   description,
   icon,
@@ -129,35 +121,24 @@ export function ModalSwitchField({
           {description}
         </AccessibleHintText>
       )}
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-labelledby={labelId}
-        aria-describedby={description ? descriptionId : undefined}
-        onClick={() => onChange(!checked)}
-        className={`w-full flex items-center justify-between p-3 rounded-xl border-2 transition-all font-bold ${MODAL_FOCUS_RING} ${
-          checked
-            ? isDarkMode
-              ? 'bg-emerald-950 border-emerald-500 text-emerald-100'
-              : 'bg-emerald-50 border-emerald-600 text-emerald-900'
-            : isDarkMode
-              ? 'bg-slate-700 border-slate-600 text-slate-100'
-              : 'bg-slate-100 border-slate-300 text-slate-800'
-        }`}
-      >
-        <StatusBadge variant={checked ? 'success' : 'neutral'} isDarkMode={isDarkMode}>
-          {checked ? onLabel : offLabel}
-        </StatusBadge>
-        <span
-          aria-hidden="true"
-          className={`w-10 h-6 rounded-full relative transition-colors ${checked ? 'bg-emerald-700' : 'bg-slate-500'}`}
-        >
-          <span
-            className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${checked ? 'left-5' : 'left-1'}`}
-          />
-        </span>
-      </button>
+      <AccessibleSwitch
+        id={id}
+        checked={checked}
+        onChange={onChange}
+        ariaLabelledBy={labelId}
+        ariaDescribedBy={description ? descriptionId : undefined}
+        isDarkMode={isDarkMode}
+        onLabel={
+          <StatusBadge variant="success" isDarkMode={isDarkMode}>
+            {onLabel}
+          </StatusBadge>
+        }
+        offLabel={
+          <StatusBadge variant="neutral" isDarkMode={isDarkMode}>
+            {offLabel}
+          </StatusBadge>
+        }
+      />
     </div>
   );
 }
@@ -201,12 +182,12 @@ export function ModalToggleGroup<T extends string | number>({
               type="button"
               aria-pressed={isSelected}
               onClick={() => onChange(opt.value)}
-              className={`flex-1 py-2 rounded-lg font-bold border-2 transition-all ${MODAL_FOCUS_RING} ${
+              className={`flex-1 min-h-[40px] py-2 rounded-lg font-bold border-2 transition-colors ${MODAL_FOCUS_RING} ${
                 isSelected
                   ? 'bg-emerald-700 text-white border-emerald-800'
                   : isDarkMode
-                    ? 'bg-slate-700 border-slate-600 text-slate-100 hover:border-emerald-500'
-                    : 'bg-slate-100 border-slate-300 text-slate-900 hover:border-emerald-600'
+                    ? 'bg-slate-700 border-slate-500 text-slate-100 hover:border-emerald-400'
+                    : 'bg-slate-100 border-slate-400 text-slate-900 hover:border-emerald-600'
               }`}
             >
               {opt.label}
