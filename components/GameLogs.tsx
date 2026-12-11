@@ -2,12 +2,16 @@
 import React, { useEffect, useRef } from 'react';
 import { GameLog, Language, TranslationKey } from '../types/index';
 import { TRANSLATIONS } from '../gameConfig/i18n/translations';
+import { AccessibleHintText, StatusBadge } from './AccessiblePrimitives';
 
 interface GameLogsProps {
   logs: GameLog[];
   language: Language;
   isDarkMode: boolean;
 }
+
+const LOG_ROW_SURFACE_LIGHT = '#f8fafc';
+const LOG_ROW_SURFACE_DARK = '#1e293b';
 
 export function translateLog(
   log: GameLog,
@@ -24,6 +28,17 @@ export function translateLog(
   }, template);
 }
 
+function getLogPillLabel(log: GameLog): string {
+  if (!log.playerColor) return 'RACE';
+  if (log.playerId === 1) return 'P1';
+  if (log.playerId === 2) return 'P2';
+  const playerArg = typeof log.args?.player === 'string' ? log.args.player.trim() : '';
+  if (/^player\s*1$/i.test(playerArg)) return 'P1';
+  if (/^player\s*2$/i.test(playerArg)) return 'P2';
+  if (/cpu|bot|ai/i.test(playerArg)) return 'AI';
+  return playerArg ? playerArg.slice(0, 3).toUpperCase() : 'TEAM';
+}
+
 interface GameLogRowProps {
   log: GameLog;
   translations: Record<TranslationKey, string>;
@@ -35,56 +50,73 @@ const GameLogRow = React.memo(function GameLogRow({
   translations,
   isDarkMode,
 }: GameLogRowProps) {
+  const pillLabel = getLogPillLabel(log);
+  const rowSurfaceHex = isDarkMode ? LOG_ROW_SURFACE_DARK : LOG_ROW_SURFACE_LIGHT;
+
   return (
-    <div 
-      className={`p-1.5 lg:p-2 rounded border-l-4 leading-tight transition-all
-        ${log.type === 'success' 
-          ? (isDarkMode ? 'bg-green-900/10 border-green-500 text-green-200' : 'bg-green-50 border-green-500 text-green-900') :
-        log.type === 'danger' 
-          ? (isDarkMode ? 'bg-red-900/10 border-red-500 text-red-200' : 'bg-red-50 border-red-500 text-red-900') :
-        log.type === 'warning' 
-          ? (isDarkMode ? 'bg-yellow-900/10 border-yellow-500 text-yellow-200' : 'bg-yellow-50 border-yellow-500 text-yellow-900') :
-          (isDarkMode ? 'bg-blue-900/10 border-blue-500 text-blue-200' : 'bg-slate-50 border-blue-500 text-slate-700')
+    <div
+      className={`px-2.5 py-2 rounded-md border flex items-center gap-2.5 leading-snug transition-colors ${
+        isDarkMode
+          ? 'bg-slate-800 border-slate-700 text-slate-100'
+          : 'bg-slate-50 border-slate-200 text-slate-900'
       }`}
-      style={log.playerColor ? { 
-        color: log.playerColor, 
-        borderColor: log.playerColor,
-        textShadow: isDarkMode ? '0 0 2px rgba(0,0,0,0.5)' : 'none',
-        fontWeight: 'bold'
-      } : undefined}
     >
-      {translateLog(log, translations)}
+      {log.playerColor ? (
+        <StatusBadge
+          variant="team"
+          fillColor={log.playerColor}
+          surfaceColor={rowSurfaceHex}
+          isDarkMode={isDarkMode}
+        >
+          {pillLabel}
+        </StatusBadge>
+      ) : (
+        <StatusBadge variant="neutral" isDarkMode={isDarkMode}>
+          {pillLabel}
+        </StatusBadge>
+      )}
+      <span className={log.playerColor ? 'font-bold break-words min-w-0' : 'break-words min-w-0'}>
+        {translateLog(log, translations)}
+      </span>
     </div>
   );
 });
 
 export const GameLogs = React.memo(function GameLogs({ logs, language, isDarkMode }: GameLogsProps) {
-  const logsEndRef = useRef<HTMLDivElement>(null);
+  const logsContainerRef = useRef<HTMLDivElement>(null);
   const t = TRANSLATIONS[language];
 
-  // Auto-scroll to bottom when logs change
+  // Auto-scroll only the telemetry list container when logs change
   useEffect(() => {
-    logsEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const el = logsContainerRef.current;
+    if (el) {
+      el.scrollTop = el.scrollHeight;
+    }
   }, [logs]);
 
   return (
     <div className={`w-full rounded-xl p-3 lg:p-4 border-2 shadow-none lg:shadow-[4px_4px_0px_0px_rgba(30,41,59,1)] flex flex-col overflow-hidden transition-colors
-      ${isDarkMode ? 'bg-slate-900 border-slate-700 lg:shadow-black' : 'bg-white border-slate-200'}
+      ${isDarkMode ? 'bg-slate-900 border-slate-700 lg:shadow-black' : 'bg-white border-slate-300'}
       h-full
     `}>
-      <h3 className={`hidden lg:block text-[10px] lg:text-xs font-bold uppercase mb-2 tracking-widest border-b pb-1 shrink-0
-         ${isDarkMode ? 'text-slate-400 border-slate-700' : 'text-slate-500 border-slate-200'}
+      <h2 className={`hidden lg:block text-[10px] lg:text-xs font-bold uppercase mb-2 tracking-wider border-b pb-1.5 shrink-0
+         ${isDarkMode ? 'text-slate-200 border-slate-700' : 'text-slate-800 border-slate-200'}
       `}>
         {t.race_telemetry}
-      </h3>
+      </h2>
       
-      <div className={`flex-1 overflow-y-auto space-y-2 pr-1 font-mono text-xs lg:text-sm scrollbar-thin scrollbar-track-transparent
+      <div
+        ref={logsContainerRef}
+        role="log"
+        aria-label={t.race_telemetry}
+        aria-live="off"
+        className={`flex-1 overflow-y-auto space-y-2 pr-1 font-mono text-xs lg:text-sm scrollbar-thin scrollbar-track-transparent
          ${isDarkMode ? 'scrollbar-thumb-slate-700' : 'scrollbar-thumb-slate-300'}
       `}>
         {logs.length === 0 && (
-          <div className={`${isDarkMode ? 'text-slate-600' : 'text-slate-400'} italic text-center mt-4`}>
+          <AccessibleHintText as="div" isDarkMode={isDarkMode} className="italic text-center mt-4">
             {t.waiting_start}
-          </div>
+          </AccessibleHintText>
         )}
         {logs.map((log) => (
           <GameLogRow
@@ -94,7 +126,6 @@ export const GameLogs = React.memo(function GameLogs({ logs, language, isDarkMod
             isDarkMode={isDarkMode}
           />
         ))}
-        <div ref={logsEndRef} />
       </div>
     </div>
   );

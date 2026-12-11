@@ -1,0 +1,9 @@
+# HTTP security headers for Cloudflare Pages (keep in sync with vercel.json).
+# Note: liveAdsEnabled is currently false in public/site-privacy/runtime.js;
+# enabling Google Ads in the future requires updating the CSP allowlist
+# (e.g., https://pagead2.googlesyndication.com) in both vercel.json and public/_headers.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

@@ -9,10 +9,12 @@
     "build": "node scripts/site-privacy-check.js && node scripts/game-kit-check.js && parcel build && node scripts/site-privacy-copy.js",
     "check": "tsc --noEmit",
     "check:kit": "node scripts/game-kit-check.js",
+    "test:contrast": "node --test utils/contrast.test.ts",
     "test:kit": "node --test scripts/game-kit-test.js",
     "test:logs": "node --test scripts/game-logs-test.js",
     "test:kit:browser": "node scripts/game-kit-browser-test.js",
-    "check:privacy": "node scripts/site-privacy-check.js"
+    "check:privacy": "node scripts/site-privacy-check.js",
+    "check:workflows": "node scripts/ci-workflow-check.js"
   },
   "dependencies": {
     "lucide-react": "^0.344.0",

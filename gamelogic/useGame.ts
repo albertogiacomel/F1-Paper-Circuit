@@ -85,13 +85,14 @@ export function useGame() {
     writeSavedState(pending);
   }, []);
 
-  const addLog = useCallback((key: TranslationKey, args: Record<string, string|number> = {}, type: GameLog['type'] = 'info', playerColor?: string) => {
+  const addLog = useCallback((key: TranslationKey, args: Record<string, string|number> = {}, type: GameLog['type'] = 'info', playerColor?: string, playerId?: PlayerId) => {
     setLogs(prev => appendLogEntry(prev, { 
         id: Math.random().toString(36), 
         translationKey: key, 
         args, 
         type,
-        playerColor
+        playerColor,
+        playerId
     }));
   }, []);
 
@@ -192,7 +193,7 @@ export function useGame() {
     const currentPlayer = turn === 1 ? p1 : p2;
     if (currentPlayer.skipTurn) {
         const timer = setTimeout(() => {
-            addLog('log_skip_turn', { player: currentPlayer.name }, 'warning', currentPlayer.hexColor);
+            addLog('log_skip_turn', { player: currentPlayer.name }, 'warning', currentPlayer.hexColor, currentPlayer.id);
             const updateFn = turn === 1 ? setP1 : setP2;
             updateFn(prev => ({ ...prev, skipTurn: false }));
             setTurn(prev => prev === 1 ? 2 : 1);
@@ -261,7 +262,7 @@ export function useGame() {
   const processRollResult = (roll: number) => {
     const currentPlayer = turn === 1 ? p1 : p2;
     const result = calculateMove(currentPlayer, roll, activeMap, totalLaps);
-    addLog(result.translationKey, result.logArgs, result.logType, currentPlayer.hexColor);
+    addLog(result.translationKey, result.logArgs, result.logType, currentPlayer.hexColor, currentPlayer.id);
     setPendingUpdate({
       playerId: turn,
       landedPosition: result.landedPosition,
