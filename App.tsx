@@ -1,6 +1,6 @@
 import {useGamePreferences,GameKitControls} from './shared/game-kit';
 
-import React, { useState, useId } from 'react';
+import React, { useState, useEffect, useId } from 'react';
 import { RotateCcw, Trophy, Dice5, Settings, Maximize, Minimize, Moon, Sun, ArrowRight, HelpCircle, Activity, X } from 'lucide-react';
 import { useGame } from './gamelogic/useGame';
 import { MainMenu } from './components/MainMenu';
@@ -17,6 +17,15 @@ import { TRANSLATIONS } from './gameConfig/i18n/translations';
 import { getAccessibleForeground } from './gameConfig/colorTokens';
 import { AccessibleHintText } from './components/AccessiblePrimitives';
 
+const DESKTOP_MEDIA_QUERY = '(min-width: 1024px)';
+
+const getIsDesktop = () => {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return true;
+  }
+  return window.matchMedia(DESKTOP_MEDIA_QUERY).matches;
+};
+
 export default function App() {
   const {preferences: kitPreferences, effectiveTheme} = useGamePreferences('f1-paper-circuit');
   const language = kitPreferences.language as Language;
@@ -24,6 +33,33 @@ export default function App() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isLogsOpenMobile, setIsLogsOpenMobile] = useState(false);
+  const [isDesktop, setIsDesktop] = useState<boolean>(getIsDesktop);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+    const mediaQuery = window.matchMedia(DESKTOP_MEDIA_QUERY);
+    const handleChange = (event: MediaQueryListEvent) => {
+      setIsDesktop(event.matches);
+      if (event.matches) {
+        setIsLogsOpenMobile(false);
+      }
+    };
+
+    setIsDesktop(mediaQuery.matches);
+    if (mediaQuery.matches) {
+      setIsLogsOpenMobile(false);
+    }
+
+    if (typeof mediaQuery.addEventListener === 'function') {
+      mediaQuery.addEventListener('change', handleChange);
+      return () => mediaQuery.removeEventListener('change', handleChange);
+    }
+    mediaQuery.addListener(handleChange);
+    return () => mediaQuery.removeListener(handleChange);
+  }, []);
+
   const mobileLogsTitleId = useId();
   const winnerTitleId = useId();
   const winnerDescId = useId();
@@ -104,7 +140,7 @@ export default function App() {
 
       {/* MOBILE LOGS OVERLAY */}
       <AccessibleDialog
-        isOpen={isLogsOpenMobile}
+        isOpen={!isDesktop && isLogsOpenMobile}
         onClose={() => setIsLogsOpenMobile(false)}
         ariaLabelledBy={mobileLogsTitleId}
         position="bottom"
@@ -212,9 +248,11 @@ export default function App() {
                 </div>
 
                 {/* LOGS (Desktop Only - Mobile uses Overlay) */}
-                <div className="hidden lg:flex flex-1 min-h-[200px] lg:max-h-[420px] flex-col">
-                    <GameLogs logs={logs} language={language} isDarkMode={isDarkMode} />
-                </div>
+                {isDesktop && (
+                  <div className="hidden lg:flex flex-1 min-h-[200px] lg:max-h-[420px] flex-col">
+                      <GameLogs logs={logs} language={language} isDarkMode={isDarkMode} />
+                  </div>
+                )}
               </div>
             </>
           )}

@@ -1,7 +1,7 @@
 
 import React, { useEffect, useRef } from 'react';
-import { GameLog, Language } from '../types/index';
-import { TRANSLATIONS, formatTranslation } from '../gameConfig/i18n/translations';
+import { GameLog, Language, TranslationKey } from '../types/index';
+import { TRANSLATIONS } from '../gameConfig/i18n/translations';
 import { AVAILABLE_COLORS } from '../gameConfig/constants';
 import { getContrastRatio } from '../gameConfig/colorTokens';
 import { AccessibleHintText, StatusBadge } from './AccessiblePrimitives';
@@ -15,6 +15,21 @@ interface GameLogsProps {
 const LOG_ROW_SURFACE_LIGHT = '#f8fafc';
 const LOG_ROW_SURFACE_DARK = '#1e293b';
 
+export function translateLog(
+  log: GameLog,
+  translations: Record<TranslationKey, string>
+): string {
+  const template = translations[log.translationKey];
+  if (!template) return log.translationKey; // Fallback
+
+  if (!log.args) return template;
+
+  // Replace {key} with value
+  return Object.entries(log.args).reduce((acc, [key, value]) => {
+    return acc.replace(`{${key}}`, String(value));
+  }, template);
+}
+
 function getLogPillLabel(log: GameLog): string {
   if (!log.playerColor) return 'RACE';
   if (log.playerId === 1) return 'P1';
@@ -26,7 +41,77 @@ function getLogPillLabel(log: GameLog): string {
   return playerArg ? playerArg.slice(0, 3).toUpperCase() : 'TEAM';
 }
 
-export function GameLogs({ logs, language, isDarkMode }: GameLogsProps) {
+interface GameLogRowProps {
+  log: GameLog;
+  translations: Record<TranslationKey, string>;
+  isDarkMode: boolean;
+}
+
+function getPlayerAccentColor(playerColor: string, rowSurfaceHex: string, isDarkMode: boolean): string {
+  const team = AVAILABLE_COLORS.find(
+    (c) => c.hex.toLowerCase() === playerColor.toLowerCase()
+  );
+  if (getContrastRatio(playerColor, rowSurfaceHex) >= 1.8) {
+    return playerColor;
+  }
+  if (team) {
+    if (getContrastRatio(team.borderHex, rowSurfaceHex) >= 1.8) {
+      return team.borderHex;
+    }
+    return isDarkMode ? team.textDark : team.textLight;
+  }
+  return isDarkMode ? '#CBD5E1' : '#475569';
+}
+
+const GameLogRow = React.memo(function GameLogRow({
+  log,
+  translations,
+  isDarkMode,
+}: GameLogRowProps) {
+  const pillLabel = getLogPillLabel(log);
+  const rowSurfaceHex = isDarkMode ? LOG_ROW_SURFACE_DARK : LOG_ROW_SURFACE_LIGHT;
+  const accentColor = log.playerColor ? getPlayerAccentColor(log.playerColor, rowSurfaceHex, isDarkMode) : undefined;
+  const semanticBorderClass = log.playerColor
+    ? ''
+    : log.type === 'success'
+      ? (isDarkMode ? 'border-l-emerald-400' : 'border-l-emerald-600')
+      : log.type === 'danger'
+        ? (isDarkMode ? 'border-l-red-400' : 'border-l-red-600')
+        : log.type === 'warning'
+          ? (isDarkMode ? 'border-l-amber-400' : 'border-l-amber-600')
+          : (isDarkMode ? 'border-l-blue-400' : 'border-l-blue-600');
+
+  return (
+    <div
+      className={`px-2.5 py-2 rounded-md border border-l-4 flex items-center gap-2.5 leading-snug transition-colors ${
+        isDarkMode
+          ? 'bg-slate-800 border-slate-700 text-slate-100'
+          : 'bg-slate-50 border-slate-200 text-slate-900'
+      } ${semanticBorderClass}`}
+      style={accentColor ? { borderLeftColor: accentColor } : undefined}
+    >
+      {log.playerColor ? (
+        <StatusBadge
+          variant="team"
+          fillColor={log.playerColor}
+          surfaceColor={rowSurfaceHex}
+          isDarkMode={isDarkMode}
+        >
+          {pillLabel}
+        </StatusBadge>
+      ) : (
+        <StatusBadge variant="neutral" isDarkMode={isDarkMode}>
+          {pillLabel}
+        </StatusBadge>
+      )}
+      <span className={log.playerColor ? 'font-bold break-words min-w-0' : 'break-words min-w-0'}>
+        {translateLog(log, translations)}
+      </span>
+    </div>
+  );
+});
+
+export const GameLogs = React.memo(function GameLogs({ logs, language, isDarkMode }: GameLogsProps) {
   const logsContainerRef = useRef<HTMLDivElement>(null);
   const t = TRANSLATIONS[language];
 
@@ -38,28 +123,6 @@ export function GameLogs({ logs, language, isDarkMode }: GameLogsProps) {
     }
   }, [logs]);
 
-  // Helper function to translate log with args
-  const translateLog = (log: GameLog) => {
-    return formatTranslation(language, log.translationKey, log.args);
-  };
-
-  const rowSurfaceHex = isDarkMode ? LOG_ROW_SURFACE_DARK : LOG_ROW_SURFACE_LIGHT;
-
-  const getPlayerAccentColor = (playerColor: string) => {
-    const team = AVAILABLE_COLORS.find(
-      (c) => c.hex.toLowerCase() === playerColor.toLowerCase()
-    );
-    if (getContrastRatio(playerColor, rowSurfaceHex) >= 1.8) {
-      return playerColor;
-    }
-    if (team) {
-      if (getContrastRatio(team.borderHex, rowSurfaceHex) >= 1.8) {
-        return team.borderHex;
-      }
-      return isDarkMode ? team.textDark : team.textLight;
-    }
-    return isDarkMode ? '#CBD5E1' : '#475569';
-  };
 
   return (
     <div className={`w-full rounded-xl p-3 lg:p-4 border-2 shadow-none lg:shadow-[4px_4px_0px_0px_rgba(30,41,59,1)] flex flex-col lg:overflow-hidden transition-colors
@@ -86,50 +149,15 @@ export function GameLogs({ logs, language, isDarkMode }: GameLogsProps) {
             {t.waiting_start}
           </AccessibleHintText>
         )}
-        {logs.map((log) => {
-          const pillLabel = getLogPillLabel(log);
-          const accentColor = log.playerColor ? getPlayerAccentColor(log.playerColor) : undefined;
-          const semanticBorderClass = log.playerColor
-            ? ''
-            : log.type === 'success'
-              ? (isDarkMode ? 'border-l-emerald-400' : 'border-l-emerald-600')
-              : log.type === 'danger'
-                ? (isDarkMode ? 'border-l-red-400' : 'border-l-red-600')
-                : log.type === 'warning'
-                  ? (isDarkMode ? 'border-l-amber-400' : 'border-l-amber-600')
-                  : (isDarkMode ? 'border-l-blue-400' : 'border-l-blue-600');
-
-          return (
-            <div
-              key={log.id}
-              className={`px-2.5 py-2 rounded-md border border-l-4 flex items-center gap-2.5 leading-snug transition-colors ${
-                isDarkMode
-                  ? 'bg-slate-800 border-slate-700 text-slate-100'
-                  : 'bg-slate-50 border-slate-200 text-slate-900'
-              } ${semanticBorderClass}`}
-              style={accentColor ? { borderLeftColor: accentColor } : undefined}
-            >
-              {log.playerColor ? (
-                <StatusBadge
-                  variant="team"
-                  fillColor={log.playerColor}
-                  surfaceColor={rowSurfaceHex}
-                  isDarkMode={isDarkMode}
-                >
-                  {pillLabel}
-                </StatusBadge>
-              ) : (
-                <StatusBadge variant="neutral" isDarkMode={isDarkMode}>
-                  {pillLabel}
-                </StatusBadge>
-              )}
-              <span className={log.playerColor ? 'font-bold break-words min-w-0' : 'break-words min-w-0'}>
-                {translateLog(log)}
-              </span>
-            </div>
-          );
-        })}
+        {logs.map((log) => (
+          <GameLogRow
+            key={log.id}
+            log={log}
+            translations={t}
+            isDarkMode={isDarkMode}
+          />
+        ))}
       </div>
     </div>
   );
-}
+});
