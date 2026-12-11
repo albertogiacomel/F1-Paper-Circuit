@@ -50,6 +50,10 @@ export const TRANSLATIONS: Record<Language, Record<TranslationKey, string>> = {
     manual_dice_desc: 'Inserisci manualmente il valore del dado reale.',
     game_mode_label: 'MODALITÀ GARA',
     select_value: 'Seleziona valore uscito',
+    edit_player: 'Modifica giocatore',
+    player_name_label: 'Nome giocatore',
+    save_player: 'Salva giocatore',
+    select_team_color: 'Seleziona livrea scuderia',
 
     // Game Logs
     log_start: 'Gara Iniziata! Buona fortuna!',
@@ -62,7 +66,12 @@ export const TRANSLATIONS: Record<Language, Record<TranslationKey, string>> = {
     log_move_back: 'Arretra di 1 casella.',
     log_drs: 'DRS ATTIVO! {player} guadagna velocità! ⚡',
     log_skip_turn: '{player} è ai Box. Salta il turno.',
-    log_engine_failure: 'ROTTURA MOTORE! {player} ha fatto troppi fuori giri! 💥'
+    log_engine_failure: 'ROTTURA MOTORE! {player} ha fatto troppi fuori giri! 💥',
+
+    // Track Map Accessibility
+    track_map_title: 'Mappa del circuito {circuit}',
+    track_map_summary: 'Tracciato di {total} caselle. {p1Name} alla casella {p1Pos}, giro {p1Lap}. {p2Name} alla casella {p2Pos}, giro {p2Lap}. Pit Stop: {pitStops}. Zone Pericolo: {dangerZones}. Zone DRS: {drsZones}.',
+    track_map_none: 'nessuna'
   },
   en: {
     title: 'F1 PAPER CIRCUIT',
@@ -112,6 +121,10 @@ export const TRANSLATIONS: Record<Language, Record<TranslationKey, string>> = {
     manual_dice_desc: 'Manually input the value from your real dice.',
     game_mode_label: 'RACE MODE',
     select_value: 'Select the rolled value',
+    edit_player: 'Edit player',
+    player_name_label: 'Player name',
+    save_player: 'Save player',
+    select_team_color: 'Select team livery',
 
     // Game Logs
     log_start: 'Race Started! Good luck!',
@@ -124,6 +137,25 @@ export const TRANSLATIONS: Record<Language, Record<TranslationKey, string>> = {
     log_move_back: 'Moves back 1 space.',
     log_drs: 'DRS ENABLED! {player} boosts forward! ⚡',
     log_skip_turn: '{player} is in the Pits. Turn skipped.',
-    log_engine_failure: 'ENGINE BLOWN! {player} pushed too hard! 💥'
+    log_engine_failure: 'ENGINE BLOWN! {player} pushed too hard! 💥',
+
+    // Track Map Accessibility
+    track_map_title: '{circuit} circuit map',
+    track_map_summary: 'Track with {total} spaces. {p1Name} at space {p1Pos}, lap {p1Lap}. {p2Name} at space {p2Pos}, lap {p2Lap}. Pit Stops: {pitStops}. Danger Zones: {dangerZones}. DRS Zones: {drsZones}.',
+    track_map_none: 'none'
   }
 };
+
+export function formatTranslation(
+  language: Language,
+  key: TranslationKey,
+  args?: Record<string, string | number>
+): string {
+  const template = TRANSLATIONS[language][key];
+  if (!template) return key;
+  if (!args) return template;
+
+  return Object.entries(args).reduce((acc, [argKey, value]) => {
+    return acc.replace(`{${argKey}}`, String(value));
+  }, template);
+}

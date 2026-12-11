@@ -1,8 +1,8 @@
 
-import React, { useMemo, useState, useEffect, useRef, useLayoutEffect } from 'react';
+import React, { useMemo, useState, useEffect, useRef, useLayoutEffect, useId } from 'react';
 import { Wrench, AlertTriangle, Zap } from 'lucide-react';
 import { PlayerState, Language, TrackDefinition, PlayerId, Point } from '../types/index';
-import { TRANSLATIONS } from '../gameConfig/i18n/translations';
+import { TRANSLATIONS, formatTranslation } from '../gameConfig/i18n/translations';
 import { F1CarIcon } from './Icons';
 
 export interface TrackMapProps {
@@ -33,10 +33,15 @@ export function areTrackMapPropsEqual(prev: TrackMapProps, next: TrackMapProps):
   return (
     prev.map === next.map &&
     prev.isDarkMode === next.isDarkMode &&
+    prev.language === next.language &&
+    prev.p1.name === next.p1.name &&
     prev.p1.position === next.p1.position &&
+    prev.p1.laps === next.p1.laps &&
     prev.p1.hexColor === next.p1.hexColor &&
     prev.p1.hexBorderColor === next.p1.hexBorderColor &&
+    prev.p2.name === next.p2.name &&
     prev.p2.position === next.p2.position &&
+    prev.p2.laps === next.p2.laps &&
     prev.p2.hexColor === next.p2.hexColor &&
     prev.p2.hexBorderColor === next.p2.hexBorderColor
   );
@@ -68,6 +73,10 @@ function TrackMapImpl({ p1, p2, winner, isDarkMode, language, map }: TrackMapPro
   const pitStopSet = useMemo(() => new Set(map.pitStops), [map.pitStops]);
   const dangerZoneSet = useMemo(() => new Set(map.dangerZones), [map.dangerZones]);
   const drsZoneSet = useMemo(() => new Set(map.drsZones ?? []), [map.drsZones]);
+  const t = TRANSLATIONS[language];
+  const uid = useId();
+  const titleId = `${uid}-track-title`;
+  const descId = `${uid}-track-desc`;
   
   const [renderPoints, setRenderPoints] = useState<Point[]>([]);
   const svgPathRef = useRef<SVGPathElement>(null);
@@ -156,6 +165,26 @@ function TrackMapImpl({ p1, p2, winner, isDarkMode, language, map }: TrackMapPro
   const asphaltColor = isDarkMode ? "#1e1e26" : "#475569";
   const colors = COUNTRY_PALETTES[map.id] || COUNTRY_PALETTES.default;
 
+  const formatZones = (zones?: number[]) =>
+    zones && zones.length > 0 ? zones.join(', ') : t.track_map_none;
+
+  const trackTitle = formatTranslation(language, 'track_map_title', {
+    circuit: map.name
+  });
+
+  const trackSummary = formatTranslation(language, 'track_map_summary', {
+    total: map.totalCells,
+    p1Name: p1.name,
+    p1Pos: p1.position,
+    p1Lap: p1.laps,
+    p2Name: p2.name,
+    p2Pos: p2.position,
+    p2Lap: p2.laps,
+    pitStops: formatZones(map.pitStops),
+    dangerZones: formatZones(map.dangerZones),
+    drsZones: formatZones(map.drsZones)
+  });
+
   const staticCircuitLayer = useMemo(() => (
     <>
       <defs>
@@ -186,14 +215,25 @@ function TrackMapImpl({ p1, p2, winner, isDarkMode, language, map }: TrackMapPro
 
   return (
     <div className="w-full h-full flex items-center justify-center relative bg-slate-200/10 dark:bg-slate-900/10 rounded-xl overflow-hidden">
-      <svg style={{ position: 'absolute', width: 0, height: 0, visibility: 'hidden' }}><path ref={svgPathRef} d={map.svgPath} /></svg>
-      <svg viewBox={`${viewboxInfo.x} ${viewboxInfo.y} ${viewboxInfo.w} ${viewboxInfo.h}`} className="w-full h-full" preserveAspectRatio="xMidYMid meet">
+      <svg aria-hidden="true" focusable="false" style={{ position: 'absolute', width: 0, height: 0, visibility: 'hidden' }}><path ref={svgPathRef} d={map.svgPath} /></svg>
+      <svg
+        role="img"
+        aria-labelledby={titleId}
+        aria-describedby={descId}
+        viewBox={`${viewboxInfo.x} ${viewboxInfo.y} ${viewboxInfo.w} ${viewboxInfo.h}`}
+        className="w-full h-full"
+        preserveAspectRatio="xMidYMid meet"
+      >
+        <title id={titleId}>{trackTitle}</title>
         {staticCircuitLayer}
         {renderPoints.length > 0 && (
           <><g style={{ transition: 'transform 0.08s linear' }} transform={`translate(${p2V.x}, ${p2V.y}) rotate(${p2V.angle}) scale(${carScale})`}><g transform={`translate(-25, ${visualPos1 === visualPos2 ? sideOffset - 15 : -15})`}><F1CarIcon color={p2.hexColor} borderColor={p2.hexBorderColor} width={50} height={30} /></g></g>
             <g style={{ transition: 'transform 0.08s linear' }} transform={`translate(${p1V.x}, ${p1V.y}) rotate(${p1V.angle}) scale(${carScale})`}><g transform={`translate(-25, ${visualPos1 === visualPos2 ? -sideOffset - 15 : -15})`}><F1CarIcon color={p1.hexColor} borderColor={p1.hexBorderColor} width={50} height={30} /></g></g></>
         )}
       </svg>
+      <p id={descId} className="sr-only">
+        {trackSummary}
+      </p>
     </div>
   );
 }

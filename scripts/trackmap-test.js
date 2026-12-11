@@ -102,19 +102,18 @@ test('TrackMap comparator skips re-renders for unrelated App prop changes', () =
     map: MAPS.australia,
   };
 
-  // Unrelated props changing: winner, language, and non-visual player fields (name, laps, lastRoll, skipTurn, consecutiveSixes)
+  // Unrelated props changing: winner and non-rendered player fields (lastRoll, skipTurn, consecutiveSixes, isAi)
   const nextUnrelatedProps = {
     ...baseProps,
     winner: 1,
-    language: 'it',
-    p1: { ...baseProps.p1, name: 'Renamed P1', laps: 2, lastRoll: 6, skipTurn: true, consecutiveSixes: 2 },
-    p2: { ...baseProps.p2, name: 'CPU Bot', laps: 1, lastRoll: 4, isAi: true },
+    p1: { ...baseProps.p1, lastRoll: 6, skipTurn: true, consecutiveSixes: 2 },
+    p2: { ...baseProps.p2, lastRoll: 4, isAi: true },
   };
 
   assert.equal(areTrackMapPropsEqual(baseProps, nextUnrelatedProps), true);
 });
 
-test('TrackMap comparator triggers re-renders when map, theme, position, or car colors change', () => {
+test('TrackMap comparator triggers re-renders when map, theme, position, car colors, or ARIA metadata change', () => {
   const baseProps = {
     p1: { ...INITIAL_PLAYER_1 },
     p2: { ...INITIAL_PLAYER_2 },
@@ -127,10 +126,15 @@ test('TrackMap comparator triggers re-renders when map, theme, position, or car 
   const cases = [
     ['map change', { ...baseProps, map: MAPS.monaco }],
     ['dark mode toggle', { ...baseProps, isDarkMode: true }],
+    ['language change', { ...baseProps, language: 'it' }],
+    ['p1 name change', { ...baseProps, p1: { ...baseProps.p1, name: 'Renamed P1' } }],
     ['p1 position change', { ...baseProps, p1: { ...baseProps.p1, position: 5 } }],
+    ['p1 laps change', { ...baseProps, p1: { ...baseProps.p1, laps: baseProps.p1.laps + 1 } }],
     ['p1 hexColor change', { ...baseProps, p1: { ...baseProps.p1, hexColor: '#00ff00' } }],
     ['p1 hexBorderColor change', { ...baseProps, p1: { ...baseProps.p1, hexBorderColor: '#009900' } }],
+    ['p2 name change', { ...baseProps, p2: { ...baseProps.p2, name: 'CPU Bot' } }],
     ['p2 position change', { ...baseProps, p2: { ...baseProps.p2, position: 3 } }],
+    ['p2 laps change', { ...baseProps, p2: { ...baseProps.p2, laps: baseProps.p2.laps + 1 } }],
     ['p2 hexColor change', { ...baseProps, p2: { ...baseProps.p2, hexColor: '#ff00ff' } }],
     ['p2 hexBorderColor change', { ...baseProps, p2: { ...baseProps.p2, hexBorderColor: '#990099' } }],
   ];
