@@ -6,6 +6,7 @@ import { AVAILABLE_COLORS } from '../gameConfig/constants';
 import { TRANSLATIONS } from '../gameConfig/i18n/translations';
 import { F1CarIcon } from './Icons';
 import { IconButton, InlineTextField } from './AccessibleControls';
+import { AccessibleHintText, StatusBadge } from './AccessiblePrimitives';
 
 interface PlayerCardProps {
   player: PlayerState;
@@ -75,19 +76,19 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
 
   return (
     <div className={`
-      relative overflow-hidden rounded-xl border-2 transition-all duration-300 transform
+      relative overflow-hidden rounded-xl border-2 transition-all duration-300
       ${isActive 
-        ? `scale-[1.02] lg:scale-105 z-10 shadow-sm lg:shadow-[8px_8px_0px_0px_rgba(0,0,0,0.3)] ring-2 lg:ring-4 ring-offset-1 lg:ring-offset-2 ${isDarkMode ? 'ring-offset-slate-900 ring-green-500 border-green-500 bg-slate-800' : 'ring-offset-white ring-green-500 border-green-600 bg-white'}` 
-        : `opacity-90 lg:opacity-70 grayscale-[0.3] scale-100 lg:scale-95 ${isDarkMode ? 'border-slate-700 bg-slate-900' : 'border-slate-200 bg-slate-50'}`}
-      ${isWinner ? 'ring-4 ring-yellow-400 border-yellow-500 opacity-100 grayscale-0 scale-105' : ''}
+        ? `z-10 shadow-sm lg:shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] ${isDarkMode ? 'border-emerald-500 bg-slate-800' : 'border-emerald-600 bg-white'}` 
+        : `opacity-100 border-dashed ${isDarkMode ? 'border-slate-600 bg-slate-900' : 'border-slate-300 bg-slate-50'}`}
+      ${isWinner ? 'ring-4 ring-yellow-400 border-yellow-500 border-solid opacity-100' : ''}
     `}>
-      {isActive && !isWinner && !isEditing && (
-        <div className="absolute top-0 right-0 bg-green-500 text-white text-[8px] lg:text-[10px] font-black uppercase px-1.5 py-0.5 lg:px-2 lg:py-1 rounded-bl-lg shadow-sm animate-pulse z-20">
-          {t.your_turn}
-        </div>
-      )}
+      <div className={`h-1.5 lg:h-2 w-full transition-colors duration-300 ${player.color}`} />
 
-      <div className={`h-1.5 lg:h-3 w-full transition-colors duration-300 ${player.color}`} />
+      {isActive && !isWinner && (
+        <StatusBadge variant="turn" isDarkMode={isDarkMode}>
+          {t.your_turn}
+        </StatusBadge>
+      )}
       
       <div
         className="p-2 lg:p-4 flex flex-col gap-1.5 lg:gap-3"
@@ -140,11 +141,11 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
 
           {!isEditing && (
             <div className="text-right shrink-0">
-              <div className={`text-[8px] lg:text-[10px] uppercase font-bold tracking-wider flex items-center justify-end gap-1 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
-                  <Flag size={8} aria-hidden="true" className="lg:w-[10px] lg:h-[10px]" /> LAPS
-              </div>
+              <AccessibleHintText as="div" isDarkMode={isDarkMode} className="text-[8px] lg:text-[10px] uppercase font-bold tracking-wider flex items-center justify-end gap-1">
+                  <Flag size={8} className="lg:w-[10px] lg:h-[10px]" aria-hidden="true" /> LAPS
+              </AccessibleHintText>
               <div className={`text-sm lg:text-2xl font-display leading-none ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
-                  {Math.min(player.laps, totalLaps)}<span className="text-xs lg:text-base text-slate-500">/{totalLaps}</span>
+                  {Math.min(player.laps, totalLaps)}<AccessibleHintText as="span" isDarkMode={isDarkMode} className="text-xs lg:text-base font-semibold">/{totalLaps}</AccessibleHintText>
               </div>
             </div>
           )}
@@ -182,15 +183,17 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
           </div>
         )}
 
-        <div className={`flex justify-between items-center rounded-lg p-1.5 lg:p-3 ${
-            isActive ? (isDarkMode ? 'bg-green-900/20 border border-green-500/30' : 'bg-green-50 border border-green-200') : (isDarkMode ? 'bg-slate-800' : 'bg-slate-100')
+        <div className={`flex justify-between items-center rounded-lg p-1.5 lg:p-3 border ${
+            isActive
+              ? (isDarkMode ? 'bg-emerald-950/60 border-emerald-700' : 'bg-emerald-50 border-emerald-200')
+              : (isDarkMode ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200')
           }`}>
            <div className="flex flex-col">
-              <span className={`text-[8px] lg:text-[10px] font-bold uppercase ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>{t.pos}</span>
+              <AccessibleHintText as="span" isDarkMode={isDarkMode} className="text-[8px] lg:text-[10px] font-bold uppercase tracking-wider">{t.pos}</AccessibleHintText>
               <span className={`font-mono font-bold text-sm lg:text-lg ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{player.position}</span>
            </div>
            <div className="flex flex-col items-end">
-              <span className={`text-[8px] lg:text-[10px] font-bold uppercase ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>{t.last_roll}</span>
+              <AccessibleHintText as="span" isDarkMode={isDarkMode} className="text-[8px] lg:text-[10px] font-bold uppercase tracking-wider">{t.last_roll}</AccessibleHintText>
               <span className={`font-mono font-black text-base lg:text-xl ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{player.lastRoll || '-'}</span>
            </div>
         </div>

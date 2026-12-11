@@ -35,8 +35,8 @@ export interface AccessibleSwitchProps {
   ariaLabel?: string;
   ariaLabelledBy?: string;
   ariaDescribedBy?: string;
-  onLabel?: string;
-  offLabel?: string;
+  onLabel?: React.ReactNode;
+  offLabel?: React.ReactNode;
   isDarkMode?: boolean;
   className?: string;
   disabled?: boolean;

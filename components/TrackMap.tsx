@@ -1,8 +1,8 @@
 
-import React, { useMemo, useState, useEffect, useRef, useLayoutEffect } from 'react';
+import React, { useMemo, useState, useEffect, useRef, useLayoutEffect, useId } from 'react';
 import { Wrench, AlertTriangle, Zap } from 'lucide-react';
 import { PlayerState, Language, TrackDefinition, PlayerId, Point } from '../types/index';
-import { TRANSLATIONS } from '../gameConfig/i18n/translations';
+import { TRANSLATIONS, formatTranslation } from '../gameConfig/i18n/translations';
 import { F1CarIcon } from './Icons';
 
 interface TrackMapProps {
@@ -28,6 +28,10 @@ const COUNTRY_PALETTES: Record<string, [string, string]> = {
 
 export function TrackMap({ p1, p2, winner, isDarkMode, language, map }: TrackMapProps) {
   const { pitStops: PIT_STOPS, dangerZones: DANGER_ZONES, drsZones: DRS_ZONES } = map;
+  const t = TRANSLATIONS[language];
+  const uid = useId();
+  const titleId = `${uid}-track-title`;
+  const descId = `${uid}-track-desc`;
   
   const [renderPoints, setRenderPoints] = useState<Point[]>([]);
   const svgPathRef = useRef<SVGPathElement>(null);
@@ -126,10 +130,38 @@ export function TrackMap({ p1, p2, winner, isDarkMode, language, map }: TrackMap
   const asphaltColor = isDarkMode ? "#1e1e26" : "#475569";
   const colors = COUNTRY_PALETTES[map.id] || COUNTRY_PALETTES.default;
 
+  const formatZones = (zones?: number[]) =>
+    zones && zones.length > 0 ? zones.join(', ') : t.track_map_none;
+
+  const trackTitle = formatTranslation(language, 'track_map_title', {
+    circuit: map.name
+  });
+
+  const trackSummary = formatTranslation(language, 'track_map_summary', {
+    total: map.totalCells,
+    p1Name: p1.name,
+    p1Pos: p1.position,
+    p1Lap: p1.laps,
+    p2Name: p2.name,
+    p2Pos: p2.position,
+    p2Lap: p2.laps,
+    pitStops: formatZones(PIT_STOPS),
+    dangerZones: formatZones(DANGER_ZONES),
+    drsZones: formatZones(DRS_ZONES)
+  });
+
   return (
     <div className="w-full h-full flex items-center justify-center relative bg-slate-200/10 dark:bg-slate-900/10 rounded-xl overflow-hidden">
-      <svg style={{ position: 'absolute', width: 0, height: 0, visibility: 'hidden' }}><path ref={svgPathRef} d={map.svgPath} /></svg>
-      <svg viewBox={`${viewboxInfo.x} ${viewboxInfo.y} ${viewboxInfo.w} ${viewboxInfo.h}`} className="w-full h-full" preserveAspectRatio="xMidYMid meet">
+      <svg aria-hidden="true" focusable="false" style={{ position: 'absolute', width: 0, height: 0, visibility: 'hidden' }}><path ref={svgPathRef} d={map.svgPath} /></svg>
+      <svg
+        role="img"
+        aria-labelledby={titleId}
+        aria-describedby={descId}
+        viewBox={`${viewboxInfo.x} ${viewboxInfo.y} ${viewboxInfo.w} ${viewboxInfo.h}`}
+        className="w-full h-full"
+        preserveAspectRatio="xMidYMid meet"
+      >
+        <title id={titleId}>{trackTitle}</title>
         <defs>
           <pattern id="checkered" x="0" y="0" width={strokeWidth/2} height={strokeWidth/2} patternUnits="userSpaceOnUse">
             <rect width={strokeWidth/4} height={strokeWidth/4} fill="white"/><rect x={strokeWidth/4} y={strokeWidth/4} width={strokeWidth/4} height={strokeWidth/4} fill="white"/><rect x={strokeWidth/4} width={strokeWidth/4} height={strokeWidth/4} fill="black"/><rect y={strokeWidth/4} width={strokeWidth/4} height={strokeWidth/4} fill="black"/>
@@ -157,6 +189,9 @@ export function TrackMap({ p1, p2, winner, isDarkMode, language, map }: TrackMap
             <g style={{ transition: 'transform 0.08s linear' }} transform={`translate(${p1V.x}, ${p1V.y}) rotate(${p1V.angle}) scale(${carScale})`}><g transform={`translate(-25, ${visualPos1 === visualPos2 ? -sideOffset - 15 : -15})`}><F1CarIcon color={p1.hexColor} borderColor={p1.hexBorderColor} width={50} height={30} /></g></g></>
         )}
       </svg>
+      <p id={descId} className="sr-only">
+        {trackSummary}
+      </p>
     </div>
   );
 }
