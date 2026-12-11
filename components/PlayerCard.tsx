@@ -5,6 +5,7 @@ import { PlayerState, Language } from '../types/index';
 import { AVAILABLE_COLORS } from '../gameConfig/constants';
 import { TRANSLATIONS } from '../gameConfig/i18n/translations';
 import { F1CarIcon } from './Icons';
+import { IconButton, InlineTextField } from './AccessibleControls';
 import { AccessibleHintText, StatusBadge } from './AccessiblePrimitives';
 
 interface PlayerCardProps {
@@ -69,11 +70,9 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
     }
   };
 
-  const ringOffsetClass = isActive
-    ? (isDarkMode ? 'focus-visible:ring-offset-slate-800' : 'focus-visible:ring-offset-white')
-    : (isDarkMode ? 'focus-visible:ring-offset-slate-900' : 'focus-visible:ring-offset-slate-50');
-
-  const focusRingClass = `focus-visible:outline focus-visible:outline-2 focus-visible:outline-transparent focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 ${ringOffsetClass}`;
+  const editButtonLabel = `${t.edit_player}: ${player.name}`;
+  const nameInputLabel = `${t.player_name_label}: ${player.name}`;
+  const saveButtonLabel = `${t.save_player}: ${player.name}`;
 
   return (
     <div className={`
@@ -95,85 +94,89 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
         className="p-2 lg:p-4 flex flex-col gap-1.5 lg:gap-3"
         onKeyDown={isEditing ? handleEditContainerKeyDown : undefined}
       >
-        <div className="flex justify-between items-start">
-          <div className="flex-1 mr-1 min-w-0">
-             <div className="flex items-center gap-1 mb-0.5 lg:mb-1 min-w-0">
+        <div className="flex justify-between items-center gap-1.5">
+          <div className="flex-1 min-w-0">
+             <div className="flex items-center gap-1.5 min-w-0">
                 {player.isAi ? (
                   <>
-                    <Bot size={14} className="text-red-500 lg:w-5 lg:h-5 shrink-0" aria-hidden="true" />
+                    <Bot size={14} aria-hidden="true" className="text-red-500 shrink-0 lg:w-5 lg:h-5" />
                     <span className={`font-bold text-sm lg:text-lg truncate max-w-[80px] lg:max-w-none ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
                       {player.name}
                     </span>
                   </>
                 ) : isEditing ? (
-                  <>
-                    <User size={14} className={`lg:w-5 lg:h-5 shrink-0 ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`} aria-hidden="true" />
-                    <div className="flex items-center gap-1 flex-1 min-w-0">
-                      <input
-                        ref={inputRef}
-                        type="text"
-                        aria-label={t.player_name_label}
-                        value={tempName}
-                        onChange={(e) => setTempName(e.target.value)}
-                        onKeyDown={handleInputKeyDown}
-                        className={`w-full text-sm lg:text-lg font-bold bg-transparent border-b-2 rounded-sm px-1 min-w-[50px] ${focusRingClass} ${isDarkMode ? 'text-white border-blue-500' : 'text-slate-900 border-blue-500'}`}
-                        maxLength={12}
-                      />
-                      <button
-                        type="button"
-                        onClick={handleSave}
-                        aria-label={t.save_player}
-                        className={`p-1 rounded-md text-green-600 hover:text-green-700 dark:text-green-400 dark:hover:text-green-300 transition-colors shrink-0 ${focusRingClass}`}
-                      >
-                        <Check size={14} aria-hidden="true" />
-                      </button>
-                    </div>
-                  </>
+                  <div className="flex items-center gap-1.5 lg:gap-2 flex-1 min-w-0">
+                    <InlineTextField
+                      ref={inputRef}
+                      ariaLabel={nameInputLabel}
+                      value={tempName}
+                      onChange={(e) => setTempName(e.target.value)}
+                      onKeyDown={handleInputKeyDown}
+                      isDarkMode={isDarkMode}
+                      maxLength={12}
+                    />
+                    <IconButton
+                      ariaLabel={saveButtonLabel}
+                      onClick={handleSave}
+                      className="w-7 h-7 lg:w-9 lg:h-9 rounded-lg bg-green-700 hover:bg-green-800 text-white shadow-sm"
+                    >
+                      <Check size={16} aria-hidden="true" />
+                    </IconButton>
+                  </div>
                 ) : (
                   <button
                     ref={editButtonRef}
                     type="button"
+                    aria-label={editButtonLabel}
                     onClick={handleStartEditing}
-                    aria-label={`${t.edit_player}: ${player.name}`}
-                    className={`inline-flex items-center gap-1 lg:gap-1.5 -ml-1.5 px-1.5 py-0.5 rounded-md font-bold text-sm lg:text-lg group cursor-pointer max-w-full transition-colors ${focusRingClass} ${isDarkMode ? 'text-white hover:bg-slate-700/60' : 'text-slate-900 hover:bg-slate-100'}`}
+                    className={`a11y-target a11y-focus-ring min-h-[28px] inline-flex items-center gap-1 lg:gap-1.5 -ml-1 px-1 py-0.5 rounded-md font-bold text-sm lg:text-lg group cursor-pointer max-w-full truncate text-left transition-colors ${isDarkMode ? 'text-white hover:bg-slate-700/60' : 'text-slate-900 hover:bg-slate-100'}`}
                   >
                     <User size={14} className={`lg:w-5 lg:h-5 shrink-0 ${isDarkMode ? 'text-slate-300' : 'text-slate-700'}`} aria-hidden="true" />
                     <span className="truncate max-w-[80px] lg:max-w-none">{player.name}</span>
-                    <Edit2 size={12} className={`shrink-0 lg:w-3.5 lg:h-3.5 opacity-60 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`} aria-hidden="true" />
+                    <Edit2 size={12} className={`shrink-0 lg:w-3.5 lg:h-3.5 transition-colors hidden lg:block ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`} aria-hidden="true" />
                   </button>
                 )}
              </div>
           </div>
 
-          <div className="text-right shrink-0">
-            <AccessibleHintText as="div" isDarkMode={isDarkMode} className="text-[8px] lg:text-[10px] uppercase font-bold tracking-wider flex items-center justify-end gap-1">
-                <Flag size={8} className="lg:w-[10px] lg:h-[10px]" aria-hidden="true" /> LAPS
-            </AccessibleHintText>
-            <div className={`text-sm lg:text-2xl font-display leading-none ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
-                {Math.min(player.laps, totalLaps)}<AccessibleHintText as="span" isDarkMode={isDarkMode} className="text-xs lg:text-base font-semibold">/{totalLaps}</AccessibleHintText>
+          {!isEditing && (
+            <div className="text-right shrink-0">
+              <AccessibleHintText as="div" isDarkMode={isDarkMode} className="text-[8px] lg:text-[10px] uppercase font-bold tracking-wider flex items-center justify-end gap-1">
+                  <Flag size={8} className="lg:w-[10px] lg:h-[10px]" aria-hidden="true" /> LAPS
+              </AccessibleHintText>
+              <div className={`text-sm lg:text-2xl font-display leading-none ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
+                  {Math.min(player.laps, totalLaps)}<AccessibleHintText as="span" isDarkMode={isDarkMode} className="text-xs lg:text-base font-semibold">/{totalLaps}</AccessibleHintText>
+              </div>
             </div>
-          </div>
+          )}
         </div>
         
         {isEditing && (
-          <div className={`absolute inset-x-0 top-11 lg:top-14 z-50 p-2 shadow-lg border-y-2 max-h-48 overflow-y-auto ${isDarkMode ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200'}`}>
-            <div role="group" aria-label={t.select_team_color} className="grid grid-cols-1 gap-1">
+          <div
+            role="radiogroup"
+            aria-label={t.select_team_color}
+            className={`rounded-lg border p-1.5 max-h-36 lg:max-h-44 overflow-y-auto ${
+              isDarkMode ? 'bg-slate-900/70 border-slate-700' : 'bg-slate-50 border-slate-200'
+            }`}
+          >
+            <div className="grid grid-cols-1 gap-1.5">
               {AVAILABLE_COLORS.map((c, idx) => (
                 <button
                   key={c.id}
                   type="button"
-                  aria-pressed={player.hexColor === c.hex}
+                  role="radio"
+                  aria-checked={player.hexColor === c.hex}
                   onClick={() => onColorChange(idx)}
-                  className={`flex items-center gap-2 p-1.5 rounded border text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-transparent focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1 ${isDarkMode ? 'focus-visible:ring-offset-slate-800' : 'focus-visible:ring-offset-white'}
+                  className={`a11y-target a11y-focus-ring min-h-[28px] flex items-center gap-2 px-2 py-1.5 rounded-lg border text-left transition-colors
                     ${player.hexColor === c.hex 
-                      ? (isDarkMode ? 'bg-blue-900/60 border-blue-400' : 'bg-blue-50 border-blue-500')
-                      : (isDarkMode ? 'bg-slate-900 border-slate-700 hover:bg-slate-700/60' : 'bg-white border-slate-100 hover:bg-slate-50')}
+                      ? (isDarkMode ? 'bg-blue-950 border-blue-400' : 'bg-blue-50 border-blue-600')
+                      : (isDarkMode ? 'bg-slate-800 border-slate-700 hover:bg-slate-700' : 'bg-white border-slate-200 hover:bg-slate-100')}
                   `}
                 >
-                  <div className="w-8 h-4 shrink-0">
+                  <div className="w-7 h-3.5 shrink-0">
                     <F1CarIcon color={c.hex} borderColor={c.borderHex} className="w-full h-full" aria-hidden="true" />
                   </div>
-                  <span className={`text-[10px] font-bold truncate ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{c.teamName}</span>
+                  <span className={`text-xs font-bold truncate ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{c.teamName}</span>
                 </button>
               ))}
             </div>
@@ -182,7 +185,7 @@ export function PlayerCard({ player, isActive, isWinner, language, isDarkMode, o
 
         <div className={`flex justify-between items-center rounded-lg p-1.5 lg:p-3 border ${
             isActive
-              ? (isDarkMode ? 'bg-emerald-950/60 border-emerald-700' : 'bg-emerald-50 border-emerald-200')
+              ? (isDarkMode ? 'bg-emerald-950 border-emerald-700' : 'bg-emerald-50 border-emerald-200')
               : (isDarkMode ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200')
           }`}>
            <div className="flex flex-col">

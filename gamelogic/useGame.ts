@@ -8,6 +8,7 @@ import { calculateMove } from './gameEngine';
 export const STORAGE_KEY = 'f1_paper_save_v3';
 export const MAX_LOGS = 100;
 export const SAVE_DEBOUNCE_MS = 200;
+const AUTO_CLOSE_PREF_KEY = 'f1_paper_auto_close_modals';
 
 export interface SavedState {
   gameMode: GameMode;
@@ -19,6 +20,7 @@ export interface SavedState {
   logs: GameLog[];
   totalLaps: number;
   manualDiceEnabled: boolean;
+  autoCloseModals?: boolean;
 }
 
 export function capLogs(logs: GameLog[]): GameLog[] {
@@ -48,6 +50,7 @@ export function useGame() {
   const [logs, setLogs] = useState<GameLog[]>([]);
   const [totalLaps, setTotalLaps] = useState<number>(DEFAULT_LAPS);
   const [manualDiceEnabled, setManualDiceEnabled] = useState<boolean>(false);
+  const [autoCloseModals, setAutoCloseModals] = useState<boolean>(true);
   const [isRolling, setIsRolling] = useState(false);
 
   const [modalState, setModalState] = useState<{
@@ -97,6 +100,9 @@ export function useGame() {
   }, []);
 
   useEffect(() => {
+    const savedAutoClose = localStorage.getItem(AUTO_CLOSE_PREF_KEY);
+    let resolvedAutoClose = savedAutoClose === null ? true : savedAutoClose !== 'false';
+
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
@@ -113,10 +119,14 @@ export function useGame() {
         setManualDiceEnabled(!!parsed.manualDiceEnabled);
         prevGameModeRef.current = parsed.gameMode;
         prevWinnerRef.current = parsed.winner;
+        if (typeof parsed.autoCloseModals === 'boolean') {
+          resolvedAutoClose = parsed.autoCloseModals;
+        }
       }
     } catch (e) {
       console.error("Failed to load save", e);
     }
+    setAutoCloseModals(resolvedAutoClose);
     setInitialized(true);
   }, []);
 
@@ -136,7 +146,6 @@ export function useGame() {
 
   useEffect(() => {
     if (!initialized) return;
-
     if (saveTimerRef.current !== null) {
       clearTimeout(saveTimerRef.current);
       saveTimerRef.current = null;
@@ -164,7 +173,8 @@ export function useGame() {
       winner,
       logs,
       totalLaps,
-      manualDiceEnabled
+      manualDiceEnabled,
+      autoCloseModals
     };
 
     const shouldWriteImmediately =
@@ -186,7 +196,12 @@ export function useGame() {
     saveTimerRef.current = setTimeout(() => {
       flushPendingSave();
     }, SAVE_DEBOUNCE_MS);
-  }, [gameMode, activeMap, turn, p1, p2, winner, logs, totalLaps, manualDiceEnabled, initialized, flushPendingSave]);
+  }, [gameMode, activeMap, turn, p1, p2, winner, logs, totalLaps, manualDiceEnabled, autoCloseModals, initialized, flushPendingSave]);
+
+  useEffect(() => {
+    if (!initialized) return;
+    localStorage.setItem(AUTO_CLOSE_PREF_KEY, String(autoCloseModals));
+  }, [autoCloseModals, initialized]);
 
   useEffect(() => {
     if (!gameMode || winner || isRolling || modalState.isOpen) return;
@@ -410,6 +425,8 @@ export function useGame() {
     totalLaps,
     changeTotalLaps: setTotalLaps,
     manualDiceEnabled,
-    setManualDiceEnabled
+    setManualDiceEnabled,
+    autoCloseModals,
+    setAutoCloseModals
   };
 }
