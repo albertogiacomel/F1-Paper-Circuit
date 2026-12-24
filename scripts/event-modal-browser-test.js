@@ -77,7 +77,12 @@ try {
   // 3. Focus Roll button, open MANUAL_INPUT, verify dialog semantics & Escape + focus restoration
   await evaluate('document.querySelector(\'button[aria-label^="Inserisci Dado"]\').focus()');
   await evaluate('document.querySelector(\'button[aria-label^="Inserisci Dado"]\').click()');
-  await wait('Boolean(document.querySelector(\'[data-purpose="manual-input-modal-card"][role="dialog"][aria-modal="true"]\'))');
+  await wait('Boolean(document.querySelector(\'dialog[open] [data-purpose="manual-input-modal-card"]\'))');
+  assert.equal(
+    await evaluate('document.querySelector(\'[data-purpose="manual-input-modal-card"]\').closest("dialog").matches(":modal")'),
+    true,
+    'MANUAL_INPUT should open inside a native modal <dialog>'
+  );
   assert.equal(
     await evaluate('document.querySelector(\'[data-purpose="manual-input-modal-card"] h2\').textContent.trim()'),
     'Inserisci il Dado'
@@ -100,24 +105,23 @@ try {
 
   // Verify Italian labels and initial focus on CONTINUE button
   const diceInfo = await evaluate(`(() => {
-    const dialog = document.querySelector('[data-purpose="dice-modal-card"]');
-    const continueBtn = dialog.querySelector('[data-purpose="continue-button"]');
-    const pauseBtn = dialog.querySelector('[data-purpose="pause-timer-button"]');
-    const countdown = dialog.querySelector('[data-purpose="timer-countdown"]');
+    const card = document.querySelector('[data-purpose="dice-modal-card"]');
+    const dialog = card.closest('dialog');
+    const continueBtn = card.querySelector('[data-purpose="continue-button"]');
+    const pauseBtn = card.querySelector('[data-purpose="pause-timer-button"]');
+    const countdown = card.querySelector('[data-purpose="timer-countdown"]');
     return {
-      role: dialog.getAttribute('role'),
-      ariaModal: dialog.getAttribute('aria-modal'),
-      hasLabelledBy: Boolean(dialog.getAttribute('aria-labelledby')),
-      heading: dialog.querySelector('h2').textContent.trim(),
+      isModalDialog: Boolean(dialog && dialog.open && dialog.matches(':modal')),
+      hasLabelledBy: Boolean(dialog?.getAttribute('aria-labelledby')),
+      heading: card.querySelector('h2').textContent.trim(),
       continueText: continueBtn.textContent.trim(),
       pauseText: pauseBtn.textContent.trim(),
       countdownText: countdown.textContent.trim(),
       focusedContinue: document.activeElement === continueBtn,
-      hint: dialog.textContent.includes('Premi Esc o Invio per chiudere')
+      hint: card.textContent.includes('Premi Esc o Invio per chiudere')
     };
   })()`);
-  assert.equal(diceInfo.role, 'dialog');
-  assert.equal(diceInfo.ariaModal, 'true');
+  assert.equal(diceInfo.isModalDialog, true);
   assert.equal(diceInfo.hasLabelledBy, true);
   assert.equal(diceInfo.heading, 'Hai tirato...');
   assert.equal(diceInfo.continueText, 'Continua');
@@ -165,25 +169,24 @@ try {
   // 6. Wait for DRS ATTIVO! EVENT modal
   await wait('Boolean(document.querySelector(\'[data-purpose="event-modal-card"]\'))');
   const eventInfo = await evaluate(`(() => {
-    const dialog = document.querySelector('[data-purpose="event-modal-card"]');
-    const continueBtn = dialog.querySelector('[data-purpose="continue-button"]');
-    const pauseBtn = dialog.querySelector('[data-purpose="pause-timer-button"]');
-    const countdown = dialog.querySelector('[data-purpose="timer-countdown"]');
+    const card = document.querySelector('[data-purpose="event-modal-card"]');
+    const dialog = card.closest('dialog');
+    const continueBtn = card.querySelector('[data-purpose="continue-button"]');
+    const pauseBtn = card.querySelector('[data-purpose="pause-timer-button"]');
+    const countdown = card.querySelector('[data-purpose="timer-countdown"]');
     return {
-      role: dialog.getAttribute('role'),
-      ariaModal: dialog.getAttribute('aria-modal'),
-      hasLabelledBy: Boolean(dialog.getAttribute('aria-labelledby')),
-      hasDescribedBy: Boolean(dialog.getAttribute('aria-describedby')),
-      heading: dialog.querySelector('h2').textContent.trim(),
+      isModalDialog: Boolean(dialog && dialog.open && dialog.matches(':modal')),
+      hasLabelledBy: Boolean(dialog?.getAttribute('aria-labelledby')),
+      hasDescribedBy: Boolean(dialog?.getAttribute('aria-describedby')),
+      heading: card.querySelector('h2').textContent.trim(),
       continueText: continueBtn.textContent.trim(),
       pauseText: pauseBtn.textContent.trim(),
       countdownText: countdown.textContent.trim(),
       focusedContinue: document.activeElement === continueBtn,
-      hint: dialog.textContent.includes('Premi Esc o Invio per chiudere')
+      hint: card.textContent.includes('Premi Esc o Invio per chiudere')
     };
   })()`);
-  assert.equal(eventInfo.role, 'dialog');
-  assert.equal(eventInfo.ariaModal, 'true');
+  assert.equal(eventInfo.isModalDialog, true);
   assert.equal(eventInfo.hasLabelledBy, true);
   assert.equal(eventInfo.hasDescribedBy, true);
   assert.equal(eventInfo.heading, 'DRS ATTIVO!');
