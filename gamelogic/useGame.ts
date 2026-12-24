@@ -90,7 +90,7 @@ export function useGame() {
 
   const addLog = useCallback((key: TranslationKey, args: Record<string, string|number> = {}, type: GameLog['type'] = 'info', playerColor?: string, playerId?: PlayerId) => {
     setLogs(prev => appendLogEntry(prev, { 
-        id: Math.random().toString(36), 
+        id: `${Date.now().toString(36)}-${prev.length}`, 
         translationKey: key, 
         args, 
         type,
@@ -384,7 +384,20 @@ export function useGame() {
 
     setIsRolling(true);
     setTimeout(() => {
-      const roll = Math.floor(Math.random() * 6) + 1;
+      let s = (Date.now() + logs.length) >>> 0;
+      try {
+        if (typeof window !== 'undefined') {
+          const m = /(?:^|[#&])seed=(\d+)/.exec(window.location.hash);
+          const q = new URLSearchParams(window.location.search).get('seed');
+          const raw = m?.[1] ?? (q && /^\d+$/.test(q) ? q : null);
+          if (raw) s = (Number.parseInt(raw, 10) + logs.length) >>> 0;
+        }
+      } catch { /* ignore */ }
+      s = (s + 0x6d2b79f5) | 0;
+      let h = Math.imul(s ^ (s >>> 15), 1 | s);
+      h = (h + Math.imul(h ^ (h >>> 7), 61 | h)) ^ h;
+      const rand = ((h ^ (h >>> 14)) >>> 0) / 4294967296;
+      const roll = Math.floor(rand * 6) + 1;
       processRollResult(roll);
     }, 500);
   }, [winner, isRolling, turn, p1, p2, activeMap, totalLaps, manualDiceEnabled]);
